@@ -1,4 +1,4 @@
-LiteDB是一个文档数据库，因此集合间没有连接。你可以使用嵌入文档（子文档）或在集合间创建一个引用。要创建这个引用，你可以使用`[BsonRef]`属性，或从Fluent API映射器中使用`DbRef`方法。
+LiteDB是一个文档数据库，因此集合间没有连接。但是你可以使用嵌入式文档（子文档）或在集合间创建引用。要创建此引用，你可以使用`[BsonRef]`属性，或从Fluent API映射器中使用`DbRef`方法。
 
 ### 在数据库初始化时映射一个引用
 
@@ -16,13 +16,13 @@ public class Order
 }
 ```
 
-如果你不做任何映射，当你保存一个`Order`，`Customer`会被保存为一个嵌入的文档（没有链接到任何其他集合）。如果你改变`Customer`集合中的顾客名称，这个更改不会影响`Order`集合。
+如果你不做任何映射，当你保存一个`Order`时，`Customer`将被保存为一个嵌入的文档（没有链接到任何其他集合）。如果你改变`Customer`集合中的顾客名称，这个更改不会影响`Order`集合。
 
 ```JS
 Order => { _id: 123, Customer: { CustomerId: 99, Name: "John Doe" } }
 ```
 
-如果你想顾客引用只存储在`Order`集合，你可以装饰你的类：
+如果你想让顾客引用只存储在`Order`集合，可以装饰你的类：
 
 ```C#
 public class Order
@@ -49,7 +49,7 @@ Order => { _id: 123, Customer: { $id: 4, $ref: "customers"} }
 
 ### 查询结果
 
-当你使用一个交叉集合引用查询一个文档，你可以在查询前使用`Include`方法自动加载引用。
+当使用一个交叉集合引用查询文档时，你可以在查询前使用`Include`方法自动加载引用。
 
 ```C#
 var orders = db.GetCollection<Order>("orders");
@@ -80,4 +80,4 @@ BsonMapper.Global.Entity<Order>()
     .DbRef(x => x.Products, "products");
 ```
 
-如果从数据文件恢复时你的`Products`字段是null或空列表，LiteDB将什么也不做（respect）。如果你在查询中不使用`Include`，类被加载时，只会设置`ID`（所有其他属性会一直是默认/null值）。
+从数据文件恢复对象时，如果你的`Products`字段是null或空列表，那么LiteDB将什么也不做（respect）。如果在查询中你不使用`Include`，类被加载时，只会设置`ID`（所有其他属性会一直是默认/null值）。
