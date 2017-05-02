@@ -1,4 +1,4 @@
-`BsonDocument`类是LiteDB文档的一个实现。`BsonDocument`内部在一个`Dictionary<string, BsonValue>`中存储键值对。
+`BsonDocument`类是对LiteDB文档的一个实现。`BsonDocument`内部在一个`Dictionary<string, BsonValue>`中存储键值对。
 
 
 ```C#
