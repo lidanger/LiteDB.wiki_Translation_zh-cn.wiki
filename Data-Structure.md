@@ -1,4 +1,4 @@
-LiteDB按文档方式存储数据，这种文档是JSON风格的键值对。文档是无模式的数据结构。每一个文档同时包含你的数据和结构。
+LiteDB按文档方式存储数据，这种文档是JSON风格的键值对。文档是无模式的数据结构，每一个文档同时包含你的数据和结构。
 
 ```JS
 {
@@ -22,9 +22,9 @@ LiteDB在集合中存储文档。一个集合是一组相关的文档，它们�
 
 ### BSON
 
-LiteDB使用BSON（二进制JSON）数据格式存储文档。BSON是包含有额外类型信息的一个JSON二进制表示法。在文档中，字段值可以是任意BSON数据类型，包括其他的文档，数组和文档数组。BSON是一种简单、快速地将文档序列化为二进制的方式。
+LiteDB使用BSON（二进制JSON）数据格式存储文档。BSON是一个包含有额外类型信息的二进制JSON表示法。在文档中，字段值可以是任意BSON数据类型，包括其他的文档、数组和文档数组。BSON是一种简单、快速地将文档序列化为二进制的方式。
 
-LiteDB使用[BSON 数据类型](http://bsonspec.org/spec.html)的一个子集。如下为所有支持的LiteDB BSON数据类型和.NET对应关系。
+LiteDB使用[BSON 数据类型](http://bsonspec.org/spec.html)的一个子集。如下为所有支持的LiteDB BSON数据类型和.NET的对应关系。
 
 |BSON 类型 |.NET 类型                                                   |
 |----------|------------------------------------------------------------|
@@ -46,7 +46,7 @@ LiteDB使用[BSON 数据类型](http://bsonspec.org/spec.html)的一个子集。
 
 ### 扩展 JSON 
 
-要序列化一个文档为JSON，LiteDB使用一个扩展版本的JSON，这样不会丢失任何不存在于JSON中的BSON类型信息。扩展数据类型被表示为一个嵌入文档，用`$`作为初始键，并且值是字符串。
+要序列化一个文档为JSON，LiteDB使用一个扩展版的JSON，这样不会丢失任何不存在于JSON中的BSON类型信息。扩展数据类型被表示为一个嵌入式文档，用`$`作为初始键，并且值是字符串。
 
 |BSON 数据类型  |JSON 表示法                                            |描述                               |
 |--------------|------------------------------------------------------|-----------------------------------|
@@ -59,7 +59,7 @@ LiteDB使用[BSON 数据类型](http://bsonspec.org/spec.html)的一个子集。
 |MinValue      |`{ "$minValue": "1" }`                                |                                   |
 |MaxValue      |`{ "$maxValue": "1" }`                                |                                   |
 
-LiteDB在它的`JsonSerializer`静态类中实现JSON。序列化和反序列化只接受`BsonValue`作为输入/输出。如果你想转换你的对象类型为一个BsonValue，你需要使用一个`BsonMapper`。
+LiteDB在它的`JsonSerializer`静态类中实现JSON序列化。序列化和反序列化只接受`BsonValue`作为输入/输出。如果你想转换你的对象类型为一个BsonValue，你需要使用一个`BsonMapper`。
 
 ```C#
 var customer = new Customer { Id = 1, Name = "John Doe" };
@@ -69,18 +69,18 @@ var doc = BsonMapper.Global.ToDocument(customer);
 var jsonString = JsonSerialize.Serialize(doc, pretty, includeBinaryData);
 ```
 
-`JsonSerialize`也支持`TextReader` 和 `TextWriter`从一个文件或`Stream`中直接读/写。
+`JsonSerialize`也支持用`TextReader` 和 `TextWriter`直接从一个文件或`Stream`中读/写。
 
 ### ObjectId
 
 `ObjectId`是一个12字节BSON类型：
 
-- `Timestamp`: 表示Unix时间以来的秒数的值
+- `Timestamp`: 表示Unix时间以来的秒数值
 - `Machine`: 机器标识 (3字节) 
 - `Pid`: 进程标识 (2字节)
 - `Increment`: 一个计数器，开始于一个随机值(3字节)
 
-在LiteDB中，文档被存储在集合中时，需要一个唯一的`_id`字段来作为主键。因为`ObjectIds`很小，唯一性很高，并且生成很快，LiteDB使用`ObjectIds`作为`_id`字段未指定时的默认值
+在LiteDB中，文档被存储在集合中时，需要一个唯一的`_id`字段作为主键。因为`ObjectIds`很小，唯一性很高，并且生成很快，LiteDB使用`ObjectIds`作为`_id`字段未指定时的默认值
 
 不同于Guid数据类型，ObjectIds是有序的，因此更适合于索引。ObjectIds使用十六进制数字的字符串表示。
 
