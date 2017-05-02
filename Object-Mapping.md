@@ -129,7 +129,7 @@ public class Calendar
 ```
 
 - `isEmpty`返回true来指示这个类型被认为是空的。在这个例子中，0将会是一个空值。
-- `newId`返回一个新id值。它将一个`LiteCollection<BsonDocument>`实例作为一个输入参数，这样你可以使用它来确定新Id。在这个例子中，集合被忽略，而返回Ticks值。
+- `newId`返回一个新id值。它将一个`LiteCollection<BsonDocument>`实例作为一个输入参数，这样你可以使用它来确定新Id。在这个例子中，`collection`被忽略，而返回Ticks值。
 
 ### Index 定义
     
