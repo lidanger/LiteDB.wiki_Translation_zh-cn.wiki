@@ -73,4 +73,4 @@ var result = customers.Query(x => x.Phones.Contains("1")); // 两个文档都返
 
 - 索引值必须要少于512字节(BSON序列化后)
 - 每个集合可以有最多16个索引 - 包括`_id`主键
-- `[BsonIndex]`在嵌入式文档中是不受支持的
+- 在嵌入式文档中，不支持`[BsonIndex]`
