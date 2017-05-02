@@ -1,4 +1,4 @@
-LiteDatabase可以使用一个连接字符串初始化，语法为`key1=value1; key2=value2; ...`。如果你的连接字符串中没有`;`，LiteDB假定你的连接字符串是Filename键。键不分大小写。
+LiteDatabase可以使用一个连接字符串进行初始化，语法为`key1=value1; key2=value2; ...`。如果你的连接字符串中没有`;`，LiteDB假定你的连接字符串是Filename键。键不分大小写。
 
 ### 选项
 
@@ -13,7 +13,4 @@ LiteDatabase可以使用一个连接字符串初始化，语法为`key1=value1; 
 - **`Upgrade`** (bool): 如果为true，尝试从旧版本（v2)升级数据文件(默认: null)
 - **`Log`** (byte): 数据库调试信息 - 使用`LiteDatabase.Log` (默认: Logger.NONE)
 - **`Async`** (bool): 支持"sync over async" 文件流创建，以便在UWP中用来访问任何磁盘文件夹(只用于NetStandard, 默认: false)
-
-
-
 
