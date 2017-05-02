@@ -1,4 +1,4 @@
-LiteDB对强类型文档支持POCO类。当你从`LiteDatabase.GetCollection<T>`获得一个`LiteCollection`实例时，`<T>`将是你的文档类型。如果`<T>`不是一个`BsonDocument`，LiteDB在内部将你的类映射为`BsonDocument`。要做到这个，LiteDB使用了`BsonMapper`类：
+对强类型文档LiteDB支持POCO类。当你从`LiteDatabase.GetCollection<T>`获得一个`LiteCollection`实例时，`<T>`将是你的文档类型。如果`<T>`不是一个`BsonDocument`，LiteDB在内部将你的类映射为`BsonDocument`。要做到这一点，LiteDB使用了`BsonMapper`类：
 
 ```C#
 // 简单的强类型文档
@@ -18,7 +18,7 @@ var schemelessCollection = db.GetCollection("customer"); // <T> is BsonDocument
 
 ### 映射器约定
 
-`BsonMapper.ToDocument()`在将一个类的每个属性自动转换为一个文档字段时遵循这些约定：
+`BsonMapper.ToDocument()`将一个类的每个属性自动转换为文档字段时遵循这些约定：
 
 - 类必须是_**public，有一个公共的无参数构造函数**_
 - 属性必须是公共的
@@ -31,7 +31,7 @@ var schemelessCollection = db.GetCollection("customer"); // <T> is BsonDocument
 - 类字段不会转换到文档
 - 你可以使用`BsonMapper`的全局实例(`BsonMapper.Global`)或在`LiteDatabase`的构造函数中传递给一个自定义（BsonMapper）实例。可以在一个单独的地方保存此实例，以防止你每次使用数据库时重新创建所有映射。
 
-除了基本的BSON类型，`BsonMapper`也映射其他.NET类型到BSON数据库：
+除了基本的BSON类型，`BsonMapper`也将其他.NET类型映射到BSON数据库：
 
 |.NET 类型                          |BSON 类型     |
 |-----------------------------------|--------------|
@@ -99,7 +99,7 @@ var doe = doc["customerLastName"].AsString;
 
 ### AutoId
 
-默认情况下，类型化文档在插入时将接收一个自动的**Id**值。LiteDB对这种数据类型支持auto-id： 
+默认情况下，插入时类型化文档将接收一个自动的**Id**值。LiteDB对这种数据类型支持auto-id： 
 
 |.NET 数据类型    |新值                                           |
 |----------------|----------------------------------------------|
@@ -133,7 +133,7 @@ public class Calendar
 
 ### Index 定义
     
-`BsonMapper`支持直接使用`[BsonIndex]`特性在一个属性上定义索引。你可以将你的索引为定义唯一的(默认是非唯一的)。当你运行一个查询时，如果无索引，LiteDB也支持自动创建索引。
+`BsonMapper`支持直接使用`[BsonIndex]`特性在一个属性上定义索引。你可以将你的索引为定义唯一的(默认是非唯一的)。当你执行一个查询时，如果无索引，LiteDB也支持自动创建索引。
 
 ```C#
 public class Customer
