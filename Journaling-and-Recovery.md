@@ -1,17 +1,17 @@
-LiteDB is an ACID (Atomicity, Consistency, Isolation, Durability) database, so your data operations are always consistent across concurrency access.
+LiteDB 是一个 ACID (原子性、一致性、隔离性、持久性) 数据库，因此并发访问时你的数据操作总是一致的。
 
-### Journaling
+### 日志
 
-In v4, there is no more external journal file. Dirty pages are saved first in extended area on same data file, but after ends used position. With this change, LiteDB runs faster because there are no 2 files to open/lock/close. Working with a single file is better than works with two.
+在 v4 中，不再有外部的日志文件。脏页面先被存储到相同数据文件的扩展区域，但是是在已用位置的结尾后面。由于这个变化，LiteDB 运行更快，因为不再有 2 个文件要打开/锁定/关闭。用一个单独的文件比两个运行地更好。
 
-To guarantee data integrity and fail tolerance, LiteDB use this extended area in your file to write all changes before write on right data position.
+要保证数据完整性和对失败的宽容，在写入到正确数据位置以前 LiteDB 用你的文件的这个扩展区域来写入所有变化。
 
-Journaling is enabled by default. You can disable on string connection to get a fast write operations with some risk!
+日志默认是启用的。你可以在连接字符串中禁用它以获得快速写操作，不过有一些风险!
 
 ```C#
 var db = new LiteDatabase("filename=mydata.db; journal=false");
 ``` 
 
-### Recovery
+### 恢复
 
-When engine are writing pages into disk, datafile are not integrity. If any problem occurs during this write operation, in next access database engine must do recovery process to back to last integrity state (before starts writing). This process uses journal pages written in same disk after used area. After restore this pages to original position (backing disk to original state before stat writing) this extended area are shrinked.
+当引擎将页面写到磁盘时，数据文件并不是完整的。如果在写操作的过程中发生任何问题，那么在下次访问时，数据库引擎必须执行还原过程以退回到上一个完整的状态 (在开始写之前)。在这个过程中，日志页面被写入到相同的磁盘文件已使用区域的后面，而恢复这些页面到原始位置 (backing disk to original state before stat writing) 之后，这个扩展区域将被压缩。
