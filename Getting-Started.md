@@ -1,15 +1,15 @@
-LiteDB is a simple, fast and lightweight embedded .NET document database. LiteDB was inspired by the MongoDB database and its API is very similar to MongoDB's official .NET API.
+LiteDB 是一个简单、快速、轻量级的嵌入式 .NET 文档数据库. 因为LiteDB 受 MongoDB 数据库启发，所以其 API 与 MongoDB 官方 .NET API 差不多.
 
-### How to install
+### 如何安装
 
-LiteDB is a serverless database, so there is no installation. Just copy [LiteDB.dll](https://github.com/mbdavid/LiteDB/releases) into your Bin folder and add it as Reference. Or, if you prefer, you can install via NuGet: `Install-Package LiteDB`. If you are running in a web environment, make sure that your IIS user has write permission to the data folder.
+LiteDB 是一个 serverless 数据库, 因此不需要进行安装. 只要复制 [LiteDB.dll](https://github.com/mbdavid/LiteDB/releases) 到你的 Bin 文件夹并添加为引用即可. 当然，如果你喜欢的话，可以通过 NuGet 安装: `Install-Package LiteDB`. 如果需要运行在 Web 环境下，请确保 IIS 用户对数据文件所在文件夹有写权限.
 
-### First example
+### 第一个例子
 
-A quick example to store and search for documents:
+一个简单的例子，用来展示如何存储和搜索文档:
 
 ```C#
-// Create your POCO class entity
+// 创建你的 POCO 类实体
 public class Customer
 {
     public int Id { get; set; }
@@ -18,13 +18,13 @@ public class Customer
     public bool IsActive { get; set; }
 }
 
-// Open database (or create if doesn't exist)
+// 打开数据库 (如果不存在自动创建)
 using(var db = new LiteDatabase(@"C:\Temp\MyData.db"))
 {
-    // Get a collection (or create, if doesn't exist)
+    // 获取一个集合 (如果不存在创建)
     var col = db.GetCollection<Customer>("customers");
 
-    // Create your new customer instance
+    // 创建新顾客实例
     var customer = new Customer
     { 
         Name = "John Doe", 
@@ -32,36 +32,36 @@ using(var db = new LiteDatabase(@"C:\Temp\MyData.db"))
         IsActive = true
     };
 	
-    // Insert new customer document (Id will be auto-incremented)
+    // 插入新顾客文档 (Id 自增)
     col.Insert(customer);
 	
-    // Update a document inside a collection
+    // 更新集合中的一个文档
     customer.Name = "Joana Doe";
 	
     col.Update(customer);
 	
-    // Index document using document Name property
+    // 使用文档的 Name 属性为文档建立索引
     col.EnsureIndex(x => x.Name);
 	
-    // Use LINQ to query documents
+    // 使用 LINQ 查询文档
     var results = col.Find(x => x.Name.StartsWith("Jo"));
 
-    // Let's create an index in phone numbers (using expression). It's a multikey index
+    // 让我们创建在电话号码字段上创建一个索引 (使用表达式). 它是一个多键值索引
     col.EnsureIndex(x => x.Phones, "$.Phones[*]"); 
 
-    // and now we can query phones
+    // 现在我们可以查询电话号码
     var r = col.FindOne(x => x.Phones.Contains("8888-5555"));
 }
 ```
 
-### Working with files
+### 用于文件存储
 
-Need to store files? No problem: use FileStorage.
+需要存储文件？没问题：使用 FileStorage.
 
 ```C#
-// Upload a file from file system to database
+// 从文件系统上传一个文件到数据库
 db.FileStorage.Upload("my-photo-id", @"C:\Temp\picture-01.jpg");
 
-// And download later
+// 然后下载
 db.FileStorage.Download("my-photo-id", @"C:\Temp\copy-of-picture-01.jpg");
 ```
