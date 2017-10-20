@@ -20,8 +20,8 @@ var schemelessCollection = db.GetCollection("customer"); // <T> is BsonDocument
 
 `BsonMapper.ToDocument()` 自动转换类的每个属性为文档字段，并遵循这些约定：
 
-- 类必须是 _**公开的，并且有一个公开的无参数构造方法**_
-- 属性必须是公开的
+- 类必须是 _**公共的，并且有一个公共的无参数构造方法**_
+- 属性必须是公共的
 - 属性可以是只读或读/写的
 - 类必须有一个 `Id` 属性，`<ClassName>Id` 属性或任何使用 `[BsonId]` 特性的属性或用fluent api映射的属性.
 - 属性可以使用 `[BsonIgnore]` 装饰，确保不被映射到文档字段
