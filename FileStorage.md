@@ -1,8 +1,8 @@
-To keep its memory profile slim, LiteDB has a limited document size of 1Mb. For text documents, this is a huge size. But for many binary files, 1Mb is too small. LiteDB therefore implements `FileStorage`, a custom collection to store files and streams.
+为了保持内存报告不那么臃肿，LiteDB 将文档大小限制为 1Mb。对于文本文档来说，这已经超大了。但对于很多二进制文件来说，1Mb 还是太小了。因此，LiteDB 实现了 `FileStorage`，用于存储文件和流的定制集合。
 
-LiteDB uses two special collections to split file content in chunks:
+LiteDB 使用两个特殊的集合来分裂文件内容成块：
 
-- `_files` collection stores file reference and metadata only
+- `_files` 集合只存在文件引用和元数据
 
 ```JS
 {
@@ -15,7 +15,7 @@ LiteDB uses two special collections to split file content in chunks:
 }
 ```
 
-- `_chunks` collection stores binary data in 1MB chunks.
+- `_chunks` 集合按1MB每块存储二进制数据。
 
 ```JS
 {
@@ -31,44 +31,44 @@ LiteDB uses two special collections to split file content in chunks:
 }
 ```
 
-Files are identified by an `_id` string value, with following rules:
+文件用一个 `_id` 字符串值标识，规则如下：
 
-- Starts with a letter, number, `_`, `-`, `$`, `@`, `!`, `+`, `%`, `;` or `.`
-- If contains a `/`, must be sequence with chars above 
+- 以字母、数字、`_`, `-`, `$`, `@`, `!`, `+`, `%`, `;` 或 `.` 开头
+- 如果包含一个 `/`，则必须, must be sequence with chars above 
 
-To better organize many files, you can use `_id` as a `directory/file_id`. This will be a great solution to quickly find all files in a directory using the `Find` method.
+要想更好地组织很多文件，你可以将 `_id` 用作 `directory/file_id`。要想使用 `Find` 方法快速查找同一个文件夹的所有文件，这是个很好的方案。
 
-Example: `$/photos/2014/picture-01.jpg`
+例如: `$/photos/2014/picture-01.jpg`
 
-The `FileStorage` collection contains simple methods like:
+`FileStorage` 集合包含了一些简单的方法，如下：
 
-- **`Upload`**: Send file or stream to database. Can be used with file or `Stream`. If file already exists, file content is overwritten.
-- **`Download`**: Get your file from database and copy to `Stream` parameter
-- **`Delete`**: Delete a file reference and all data chunks
-- **`Find`**: Find one or many files in `_files` collection. Returns `LiteFileInfo` class, that can be download data after.
-- **`SetMetadata`**: Update stored file metadata. This method doesn't change the value of the stored file.  It updates the value of `_files.metadata`.
-- **`OpenRead`**: Find file by `_id` and returns a `LiteFileStream` to read file content as stream
+- **`Upload`**: 发送文件或流到数据库。可以用于文件或 `Stream`。如果文件已存在，那么文件内容将被覆盖。
+- **`Download`**: 从数据库获得你的文件，并复制到 `Stream` 参数
+- **`Delete`**: 删除一个文件引用以及它的所有数据块
+- **`Find`**: 在 `_files` 集合中查找一个或多个文件。返回 `LiteFileInfo` 类，可以用于稍后下载数据。
+- **`SetMetadata`**: 更新已存储的文件元数据。此方法不改变已存储文件的内容，它只更新 `_files.metadata` 的值。
+- **`OpenRead`**: 按 `_id` 查找文件，并返回一个 `LiteFileStream` 流来读取文件内容
 
 ```C#
-// Upload a file from file system
+// 从文件系统上传一个文件
 db.FileStorage.Upload("$/photos/2014/picture-01.jpg", @"C:\Temp\picture-01.jpg");
 
-// Upload a file from a Stream
+// 从流上传一个文件
 db.FileStorage.Upload("$/photos/2014/picture-01.jpg", stream);
 
-// Find file reference only - returns null if not found
+// 查找文件引用 - 如果未发现返回 null
 LiteFileInfo file = db.FileStorage.FindById("$/photos/2014/picture-01.jpg");
 
-// Now, load binary data and save to file system
+// 现在，加载二进制数据并保存到文件系统
 file.SaveAs(@"C:\Temp\new-picture.jpg");
 
-// Or get binary data as Stream and copy to another Stream
+// 或者将二进制数据获取为流并复制到另一个流中
 file.CopyTo(Response.OutputStream);
 
-// Find all files references in a "directory"
+// 查找同一个 "文件夹" 中的所有文件 
 var files = db.FileStorage.Find("$/photos/2014/");
 ```
 
-`FileStorage` does not support transactions to avoid putting all of the file in memory before storing it on disk. Transactions *are* used per chunk. Each uploaded chunk is committed in a single transaction.
+`FileStorage` 不支持事务，以防止将文件存储到磁盘前文件的所有部分都加载到内存中。块*是*使用事务的，每个上传的块在单独的事务中提交。
 
-`FileStorage` keeps `_files.length` at `0` when uploading each chunk. When all chunks finish uploading `FileStorage` updates `_files.length` by aggregating the size of each chunk. If you try to download a zero bytes length file, the uploaded file is corrupted. A corrupted file doesn't necessarily mean a corrupt database. 
+当上传每个块时，`FileStorage` 将 `_files.length` 保存在 `0` 的位置。当所有的块上传完毕，`FileStorage` 对每个块的大小进行合计，并更新 `_files.length`。如果你下载的文件长度为零字节，那么上传的文件已经损坏。一个损坏的文件并不一定就意味着一个损坏的数据库。 
