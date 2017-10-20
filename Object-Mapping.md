@@ -13,7 +13,7 @@ public class Customer
 
 var typedCustomerCollection = db.GetCollection<Customer>("customer");
 
-var schemelessCollection = db.GetCollection("customer"); // <T> is BsonDocument
+var schemelessCollection = db.GetCollection("customer"); // <T> 是 BsonDocument
 ```
 
 ### 映射约定
@@ -102,8 +102,8 @@ var doe = doc["customerLastName"].AsString;
 在 v4 中，AutoId 被移到引擎级别 (BsonDocument)。有4种内置的 auto-id 实现：
 
 - `ObjectId`: `ObjectId.NewObjectId()`
-- `Guid`: `Guid.NewGuid()` method
-- `Int32/Int64`: New collection sequence
+- `Guid`: `Guid.NewGuid()` 方法
+- `Int32/Int64`: 新集合序列
 - `DateTime`: `DateTime.Now`
 
 Auto Id 只在插入时 `_id` 缺失的情况下使用。在强类型文档中，`BsonMapper` 从 "empty" (像 `Int` 中的 `0` 或 `Guid` 中的 `Guid.Empty`) 值移除了 `_id` 字段
