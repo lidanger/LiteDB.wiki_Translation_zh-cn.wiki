@@ -1,9 +1,9 @@
-LiteDB v4 target 3 platforms in Nuget:
+在Nuget中，LiteDB v4 将 3 个平台作为目标：
 
-- .NET 3.5 - For Unity3D
-- .NET 4.0 - For Desktop/Web application
+- .NET 3.5 - 用于 Unity3D
+- .NET 4.0 - 用于 Desktop/Web 应用程序
 - .NETStandard 1.3 - UWP, Mono, Xamarin
 
-Xamarin support: https://xamarinhelp.com/dot-net-standard-pcl-xamarin-forms/
+Xamarin 支持：https://xamarinhelp.com/dot-net-standard-pcl-xamarin-forms/
 
-LiteDB.Core (in v2) was discontinued.
+LiteDB.Core (in v2) 已停止使用。
