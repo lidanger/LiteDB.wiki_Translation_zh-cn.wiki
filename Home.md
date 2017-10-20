@@ -1,8 +1,8 @@
 # LiteDB - 一个 .NET NoSQL 文档存储
 
-欢迎来到 LiteDB 文档 Wiki 页面. 在这里，可以找到关于 LiteDB 的所有信息.
+欢迎来到 LiteDB 文档 Wiki 页面。在这里，可以找到关于 LiteDB 的所有信息。
 
-> 此文档适用于 `v4.x` 版本.
+> 此文档适用于 `v4.x` 版本。
 
 #### 目录
 
