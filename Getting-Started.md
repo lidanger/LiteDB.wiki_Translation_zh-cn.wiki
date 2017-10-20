@@ -2,7 +2,7 @@ LiteDB 是一个简单、快速、轻量级的嵌入式 .NET 文档数据库。�
 
 ### 如何安装
 
-LiteDB 是一个 serverless 数据库, 因此不需要进行安装。只要复制[LiteDB.dll] (https://github.com/mbdavid/LiteDB/releases) 到你的 Bin 文件夹并添加为引用即可。当然，如果你喜欢的话，也可以通过 NuGet 安装：`Install-Package LiteDB`。如果需要在 Web 环境下运行，请确保 IIS 用户对数据文件所在文件夹有写权限。
+LiteDB 是一个 serverless 数据库, 因此不需要进行安装。只要复制[LiteDB.dll](https://github.com/mbdavid/LiteDB/releases) 到你的 Bin 文件夹并添加为引用即可。当然，如果你喜欢的话，也可以通过 NuGet 安装：`Install-Package LiteDB`。如果需要在 Web 环境下运行，请确保 IIS 用户对数据文件所在文件夹有写权限。
 
 ### 第一个例子
 
