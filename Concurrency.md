@@ -1,16 +1,16 @@
-LiteDB v4 supports both thread-safe and process-safe:
+LiteDB v4 同时支持线程安全和进程安全：
 
-- You can create a new instance of `LiteRepository`, `LiteDatabase` or `LiteEngine` in each use (process-safe)
-- You can share a single `LiteRepository`, `LiteDatabase` or `LiteEngine` instance across your threads (thread-safe)
+- 你可以每次使用时创建 `LiteRepository`, `LiteDatabase` 或 `LiteEngine` 的一个新实例 (进程安全)
+- 你可以你的线程间共享你的单个 `LiteRepository`, `LiteDatabase` 或 `LiteEngine` 实例 (线程安全)
 
-In first option (process safe), you will works always disconnected from datafile. Each use will open datafile, lock file (read or write mode), do your operation and then close datafile. Locks are implemented using `FileStream.Lock` for both read/write mode. It's very important in this way always use `using` statement to close datafile.
+在第一个选项 (进程安全)中，你总是从数据文件断开。每次使用时，打开数据文件，锁定文件 (读或写模式)，执行你的操作，然后关闭数据文件。锁使用 `FileStream.Lock` 实现，可同时用于读/写模式。在这种方式下，有一件重要事，总是要使用 `using` 声明来关闭数据文件。
 
-In second option (thread-safe) LiteDB control concurrency using `ReaderWriterLockSlim` .NET class. With this class it's possible manage multiple reads and an exclusive write. All threads share same instance and each method control concurrency. 
+在第二个选项 (线程安全)中，LiteDB 使用 `ReaderWriterLockSlim` .NET 类来控制并发。使用此类，可以管理多个读和一个独占写。所有线程共享相同的实例，每个方法控制并发性。 
 
-## Recommendation
+## 特别建议
 
-Single instance is much faster than multi instances. In multi instances environment, each instance must do expensive data file operations: open, lock, unlock, read, close. Also, each instance has its own cache control and, if used only for a single operation, will discard all cached pages on close datafile. In single instance, all pages in cache are shared between all read threads.
+单实例比多实例快得多。在多实例环境下，每个实例必须做昂贵的数据文件操作：打开、锁定、解锁、读、关闭。每个实例也有它们自己的缓存控制，而且，如果只是用于一个单独的操作的话，它们将在关闭数据文件时抛弃所有缓存页面。而在单实例中，缓存中的所有页面在所有读线程之间共享。
 
-If you application works in a single process (like mobile apps, asp.net websites) prefer use a single database instance and share across all threads.
+如果你的应用工作在单进程 (像移动应用、asp.net 网站) 中， 倾向于使用一个单数据库实例并在所有线程间共享。
 
-You can use `Exclusive` mode (in connection string). Using exclusive mode datafile will avoid always checks header page to check if has any external change. Also, exclusive mode do not use Lock/Unlock in file, only in memory (using `ReaderWriterLockSlim` class).
+你可以使用 `Exclusive` 模式 (在连接字符串中)。使用独占模式可以防止数据文件总是检查头部页面以确定是否有外部变化。同时，独占模式不在文件上使用 Lock/Unlock，而只在内存 (使用 `ReaderWriterLockSlim` 类) 中。
