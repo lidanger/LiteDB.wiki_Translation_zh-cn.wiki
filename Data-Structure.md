@@ -1,4 +1,4 @@
-LiteDB按文档方式存储数据，这种文档是JSON风格的键值对。文档是无模式的数据结构，每一个文档同时包含你的数据和结构。
+LiteDB stores data as documents, which are JSON-like field and value pairs. Documents are a schema-less data structure. Each document has your data and structure together.
 
 ```JS
 {
@@ -11,22 +11,22 @@ LiteDB按文档方式存储数据，这种文档是JSON风格的键值对。文�
 }
 ```
 
-- `_id` 包含文档主键 - 集合中的一个唯一值
-- `name` 包含一个嵌入文档，有`first`和`last`两个字段
-- `age` 包含一个`Int32`值
-- `salary` 包含一个`Double`值
-- `createDate` 包含一个`DateTime`值
-- `phones` 包含一个`String`数组
+- `_id` contains document primary key - an unique value in collection
+- `name` containts an embedded document with `first` and `last` fields
+- `age` contains a `Int32` value
+- `salary` contains a `Double` value
+- `createDate` contains a `DateTime` value
+- `phones` contains an array of `String`
 
-LiteDB在集合中存储文档。一个集合是一组相关的文档，它们有一组共享的索引。集合类似于关系数据库的一个表。
+LiteDB stores documents in collections. A collection is a group of related documents that have a set of shared indices. Collections are analogous to a table in relational databases.
 
 ### BSON
 
-LiteDB使用BSON（二进制JSON）数据格式存储文档。BSON是一个包含有额外类型信息的二进制JSON表示法。在文档中，字段值可以是任意BSON数据类型，包括其他的文档、数组和文档数组。BSON是一种简单、快速地将文档序列化为二进制的方式。
+LiteDB stores documents in the BSON (Binary JSON) data format. BSON is a binary representation of JSON with additional type information. In the documents, the value of a field can be any of the BSON data types, including other documents, arrays, and arrays of documents. BSON is a fast and simple way to serialize documents in binary format.
 
-LiteDB使用[BSON 数据类型](http://bsonspec.org/spec.html)的一个子集。如下为所有支持的LiteDB BSON数据类型和.NET的对应关系。
+LiteDB uses only a subset of [BSON data types](http://bsonspec.org/spec.html). See all supported LiteDB BSON data types and .NET equivalents.
 
-|BSON 类型 |.NET 类型                                                   |
+|BSON Type |.NET type                                                   |
 |----------|------------------------------------------------------------|
 |MinValue  |-                                                           |
 |Null      |Any .NET object with `null` value                           |
@@ -44,11 +44,15 @@ LiteDB使用[BSON 数据类型](http://bsonspec.org/spec.html)的一个子集。
 |DateTime  |`System.DateTime`                                           |
 |MaxValue  |-                                                           |
 
-### 扩展 JSON 
+### DateTime Attention
+Because of BSON spec `DateTime` store with **ms** precision **without** `DateTimeKind`.<br>
+All `DateTime` values converts to UTC before store and converts back to local on retrieve.
 
-要序列化一个文档为JSON，LiteDB使用一个扩展版的JSON，这样不会丢失任何不存在于JSON中的BSON类型信息。扩展数据类型被表示为一个嵌入式文档，用`$`作为初始键，并且值是字符串。
+### JSON Extended
 
-|BSON 数据类型  |JSON 表示法                                            |描述                               |
+To serialize a document to JSON, LiteDB uses an extended version of JSON so as not to lose any BSON type information that does not exist in JSON. Extended data type is represented as an embedded document, using an initial `$` key and value as string.
+
+|BSON data type|JSON representation                                   |Description                        |
 |--------------|------------------------------------------------------|-----------------------------------|
 |ObjectId      |`{ "$oid": "507f1f55bcf96cd799438110" }`              |12 bytes in hex format             |
 |Date          |`{ "$date": "2015-01-01T00:00:00Z" }`                 |UTC and ISO-8601 format            |
@@ -59,7 +63,7 @@ LiteDB使用[BSON 数据类型](http://bsonspec.org/spec.html)的一个子集。
 |MinValue      |`{ "$minValue": "1" }`                                |                                   |
 |MaxValue      |`{ "$maxValue": "1" }`                                |                                   |
 
-LiteDB在它的`JsonSerializer`静态类中实现JSON序列化。序列化和反序列化只接受`BsonValue`作为输入/输出。如果你想转换你的对象类型为一个BsonValue，你需要使用一个`BsonMapper`。
+LiteDB implements JSON in its `JsonSerializer` static class. Serialize and deserialize only accepts `BsonValue`s as input/output. If you want convert your object type to a BsonValue, you need use a `BsonMapper`.
 
 ```C#
 var customer = new Customer { Id = 1, Name = "John Doe" };
@@ -69,32 +73,32 @@ var doc = BsonMapper.Global.ToDocument(customer);
 var jsonString = JsonSerialize.Serialize(doc, pretty, includeBinaryData);
 ```
 
-`JsonSerialize`也支持用`TextReader` 和 `TextWriter`直接从一个文件或`Stream`中读/写。
+`JsonSerialize` also supports `TextReader` and `TextWriter` to read/write directly from a file or `Stream`.
 
 ### ObjectId
 
-`ObjectId`是一个12字节BSON类型：
+`ObjectId` is a 12 bytes BSON type:
 
-- `Timestamp`: 表示Unix时间以来的秒数值
-- `Machine`: 机器标识 (3字节) 
-- `Pid`: 进程标识 (2字节)
-- `Increment`: 一个计数器，开始于一个随机值(3字节)
+- `Timestamp`: Value representing the seconds since the Unix epoch (4 bytes)
+- `Machine`: Machine identifier (3 bytes)  
+- `Pid`: Process id (2 bytes)
+- `Increment`: A counter, starting with a random value (3 bytes)
 
-在LiteDB中，文档被存储在集合中时，需要一个唯一的`_id`字段作为主键。因为`ObjectIds`很小，唯一性很高，并且生成很快，LiteDB使用`ObjectIds`作为`_id`字段未指定时的默认值
+In LiteDB, documents are stored in a collection that requires a unique `_id` field that acts as a primary key. Because `ObjectIds` are small, most likely unique, and fast to generate, LiteDB uses `ObjectIds` as the default value for the `_id` field if the `_id` field is not specified.
 
-不同于Guid数据类型，ObjectIds是有序的，因此更适合于索引。ObjectIds使用十六进制数字的字符串表示。
+Unlike the Guid data type, ObjectIds are sequential, so it's a better solution for indexing. ObjectIds use hexadecimal numbers represented as strings.
 
 ```C#
 
 var id = ObjectId.NewObjectId();
 
-// 你可以从一个ObjectId获取创建时间
+// You can get creation datetime from an ObjectId
 var date = id.CreationTime;
 
-// ObjectId 用十六进制值表示
+// ObjectId is represented in hex value
 Debug.WriteLine(id);
 "507h096e210a18719ea877a2"
 
-// 基于十六进制表示法创建一个实例
+// Create an instance based on hex representation
 var nid = new ObjectId("507h096e210a18719ea877a2");
 ```

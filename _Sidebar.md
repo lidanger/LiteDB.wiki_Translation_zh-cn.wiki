@@ -1,32 +1,33 @@
-###### 目录
+###### Table of Content
 
-- [入门指南](Getting-Started)
+- [Getting Started](Getting-Started)
 
-**数据建模**
-- [数据结构](Data-Structure)
+**Data Modeling**
+- [Data Structure](Data-Structure)
 - [BsonDocument](BsonDocument)
-- [对象映射](Object-Mapping)
-- [文档引用关系](DbRef)
-- [集合](Collections)
-- [文件存储](FileStorage)
+- [Object Mapping](Object-Mapping)
+- [Relationships with Document References](DbRef)
+- [Collections](Collections)
+- [FileStorage](FileStorage)
 
-**索引**
-- [使用索引](Indexes)
+**Index**
+- [Using Indexes](Indexes)
     
-**查询**
-- [查询文档](Queries)
+**Query**
+- [Query Documents](Queries)
+- [Expressions](Expressions)
 
-**数据库**
-- [LiteDB如何运行](How-LiteDB-Works)
-- [连接字符串](Connection-String)
-- [事务 / 并发](Transactions-and-Concurrency)
-- [日志 / 恢复](Journaling-and-Recovery)
-- [资源库模式](LiteRepository)
+**Database**
+- [How LiteDB Works](How-LiteDB-Works)
+- [Connection String](Connection-String)
+- [Journaling / Recovery](Journaling-and-Recovery)
+- [Concurrency](Concurrency)
+- [Repository Pattern](LiteRepository)
 
-**Version 3 变化**
-- [便携版本](Portable-Version)
-- [如何升级你的数据文件](Update-Datafile)
-- [v1.0.x / v2.0.x以来的变化](Changelog)
+**Version 4 changes**
+- [Changelog](Changelog)
+- [How update your datafile](Update-Datafile)
+- [Portable Version](Portable-Version)
 
 **Shell**
-- [使用Shell](Shell)
+- [Using Shell - Command reference](Shell)

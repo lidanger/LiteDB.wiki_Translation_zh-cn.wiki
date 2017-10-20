@@ -1,8 +1,8 @@
-LiteDB限制一个文档小于1Mb，以保证内存占用不是很大。对于文本文档来说，这是一个很大的尺寸。但对于很多二进制文件来说，1Mb就太小了。因此LiteDB实现了`FileStorage`，一个用于存储文件和流的自定义集合。
+To keep its memory profile slim, LiteDB has a limited document size of 1Mb. For text documents, this is a huge size. But for many binary files, 1Mb is too small. LiteDB therefore implements `FileStorage`, a custom collection to store files and streams.
 
-LiteDB使用两个特殊的集合将文件内容分割到多个块（chunks）中：
+LiteDB uses two special collections to split file content in chunks:
 
-- `_files` 集合只存储文件引用和元数据
+- `_files` collection stores file reference and metadata only
 
 ```JS
 {
@@ -15,7 +15,7 @@ LiteDB使用两个特殊的集合将文件内容分割到多个块（chunks）�
 }
 ```
 
-- `_chunks` 集合按最大1MB为单位分块存储二进制数据。
+- `_chunks` collection stores binary data in 1MB chunks.
 
 ```JS
 {
@@ -31,44 +31,44 @@ LiteDB使用两个特殊的集合将文件内容分割到多个块（chunks）�
 }
 ```
 
-文件用`_id`字符串值标识，遵循下列规则：
+Files are identified by an `_id` string value, with following rules:
 
-- 以字符，数字，`_`, `-`, `$`, `@`, `!`, `+`, `%`, `;` 或 `.` 开头
-- 如果其中包含一个 `/`，则必须紧跟以上字符 
+- Starts with a letter, number, `_`, `-`, `$`, `@`, `!`, `+`, `%`, `;` or `.`
+- If contains a `/`, must be sequence with chars above 
 
-要更好地组织很多文件，你可以使用`_id`作为一个`directory/file_id`。这是一个不错的方案，可以使用`Find`方法快速查找一个文件夹下的所有文件。
+To better organize many files, you can use `_id` as a `directory/file_id`. This will be a great solution to quickly find all files in a directory using the `Find` method.
 
-示例: `$/photos/2014/picture-01.jpg`
+Example: `$/photos/2014/picture-01.jpg`
 
-`FileStorage`集合包含简单的方法，如:
+The `FileStorage` collection contains simple methods like:
 
-- **`Upload`**: 发送文件或流到数据库。可以用于文件或`Stream`。如果文件已存在，文件内容将被覆盖。
-- **`Download`**: 从数据库获取你的文件，并复制到`Stream`参数。
-- **`Delete`**: 删除一个文件引用及其所有数据块。
-- **`Find`**: 在`_files`集合的大量文件中查找一个文件。返回`LiteFileInfo`类，稍后它可以用于下载数据。
-- **`SetMetadata`**: 更新已存储文件的元数据。这个方法不改变已存储文件的值，它更新`_files.metadata`的值。
-- **`OpenRead`**: 按`_id`查找文件，并返回一个`LiteFileStream`，它将文件内容读取为流。
+- **`Upload`**: Send file or stream to database. Can be used with file or `Stream`. If file already exists, file content is overwritten.
+- **`Download`**: Get your file from database and copy to `Stream` parameter
+- **`Delete`**: Delete a file reference and all data chunks
+- **`Find`**: Find one or many files in `_files` collection. Returns `LiteFileInfo` class, that can be download data after.
+- **`SetMetadata`**: Update stored file metadata. This method doesn't change the value of the stored file.  It updates the value of `_files.metadata`.
+- **`OpenRead`**: Find file by `_id` and returns a `LiteFileStream` to read file content as stream
 
 ```C#
-// 从文件系统上传一个文件
+// Upload a file from file system
 db.FileStorage.Upload("$/photos/2014/picture-01.jpg", @"C:\Temp\picture-01.jpg");
 
-// 从流上传一个文件
+// Upload a file from a Stream
 db.FileStorage.Upload("$/photos/2014/picture-01.jpg", stream);
 
-// 只查找文件引用 - 如果没有找到返回null
+// Find file reference only - returns null if not found
 LiteFileInfo file = db.FileStorage.FindById("$/photos/2014/picture-01.jpg");
 
-// 现在，加载二进制数据并保存到文件系统
+// Now, load binary data and save to file system
 file.SaveAs(@"C:\Temp\new-picture.jpg");
 
-// 或者获取二进制数据为流并复制到另一个流
+// Or get binary data as Stream and copy to another Stream
 file.CopyTo(Response.OutputStream);
 
-// 查找一个"directory"中的所有文件引用
+// Find all files references in a "directory"
 var files = db.FileStorage.Find("$/photos/2014/");
 ```
 
-`FileStorage`不支持事务，以防止变化被保存到磁盘前，将文件的所有内容都放进内存中。但每个数据块都使用事务，每个上传的数据块都在一个单独的事务中提交。
+`FileStorage` does not support transactions to avoid putting all of the file in memory before storing it on disk. Transactions *are* used per chunk. Each uploaded chunk is committed in a single transaction.
 
-上传每一个块时，`FileStorage`在地址`0`位置保存`_files.length`。当所有块上传完成时，`FileStorage`对每一个块的大小进行合计并更新`_files.length`。如果你尝试下载一个0字节长度的文件，下载的文件将是损坏的。一个损坏的文件并不一定意味着一个损坏的数据库。 
+`FileStorage` keeps `_files.length` at `0` when uploading each chunk. When all chunks finish uploading `FileStorage` updates `_files.length` by aggregating the size of each chunk. If you try to download a zero bytes length file, the uploaded file is corrupted. A corrupted file doesn't necessarily mean a corrupt database. 

@@ -1,35 +1,33 @@
-LiteDB通过在文档字段上使用索引来改进搜索性能。每个索引存储一个指定字段的值，并按字段值（和类型）排序。如果没有索引，LiteDB必须使用全文档扫描来执行一个查询。全文档扫描是毫无效率的，因为LiteDB必须反序列化所有文档并逐个测试。
+LiteDB improves search performance by using indexes on document fields. Each index stores the value of a specific field ordered by the value (and type) of the field. Without an index, LiteDB must execute a query using a full document scan. Full document scans are inefficient because LiteDB must deserialize all documents to test each one by one.
 
-### 索引实现
+### Index Implementation
 
-LiteDB使用一个简单的索引方案: **跳跃列表**。跳跃列表是排序的双向链表，最多嵌套32级。跳跃列表实现起来超级简单(只需要15行代码)， 并且是统计均匀的（statistically balanced）。测试结果非常好: 插入和查找结果平均 O(ln n) = 1 百万文档 = 13 步。如果你想了解更多关于跳跃列表的信息，参考[这个牛X的视频](https://www.youtube.com/watch?v=kBwUoWpeH_Q). 
+LiteDB uses the a simple index solution: **Skip Lists**. Skip lists are double linked sorted list with up to 32 levels. Skip lists are super easy to implement (only 15 lines of code) and statistically balanced. The results are great: insert and find results has an average of O(ln n) = 1 milion of documents = 13 steps. If you want to know more about skip lists, see [this great video](https://www.youtube.com/watch?v=kBwUoWpeH_Q). 
 
-文档是无模式的，即便它们在同一个集合中。因此，你可以在一个字段上创建一个索引，这个字段可以在一个集合中是一种类型，在另一个集合中是另一种类型。当你使用不同类型的字段时，LiteDB只比较类型。每一种类型都有一个排序：
+Documents are schema-less, even if they are in the same collection. So, you can create an index on a field that can be one type in one document and another type in another document. When you have a field with different types, LiteDB compares only the types. Each type has an order:
 
-|BSON 类型            |排序  |
-|---------------------|-----|
-|MinValue             |1    |
-|Null                 |2    |
-|Int32, Int64, Double |3    |
-|String               |4    |
-|Document             |5    |
-|Array                |6    |
-|Binary               |7    |
-|ObjectId             |8    |
-|Guid                 |9    |
-|Boolean              |10   |
-|DateTime             |11   |
-|MaxValue             |12   |
+|BSON Type                     |Order|
+|------------------------------|-----|
+|MinValue                      |1    |
+|Null                          |2    |
+|Int32, Int64, Double, Decimal |3    |
+|String                        |4    |
+|Document                      |5    |
+|Array                         |6    |
+|Binary                        |7    |
+|ObjectId                      |8    |
+|Guid                          |9    |
+|Boolean                       |10   |
+|DateTime                      |11   |
+|MaxValue                      |12   |
 
-- 数字 (Int32, Int64 或 Double) 有相同的序号。如果你在同一个文档字段中混合使用这些数字类型，LiteDB在比较时会把它们转换为Double。
+- Numbers (Int32, Int64, Double or Decimal) have the same order. If you mix these number types in the same document field, LiteDB will convert them to `Decimal` when comparing.
 
 ### EnsureIndex()
 
-索引通过`EnsureIndex`创建。这个实例方法建立索引时：如果索引不存在则创建索引，如果索引选项不同于已存在的索引则重建索引，如果索引没有变化则什么也不做。
+Indexes are created via `EnsureIndex`. This instance method ensures an index: create the index if it does not exist or do nothing if already exists. In v4 there is no more re-create index in change definition. If you want re-create an index you must drop before and runs `EnsureIndex` again.
 
-另一种创建索引的方式是使用`[BsonIndex]`类特性。第一次查询的时候，LiteDB会读取这个特性，然后执行`EnsureIndex`。
-
-索引用文档字段名标识。LiteDB只支持一个索引一个字段，但这个字段可以是任何BSON类型，甚至是一个嵌入式文档。
+Indexes are identified by document field name. LiteDB only supports 1 field per index, but this field can be any BSON type, even an embedded document.
 
 ```JS
 {
@@ -43,15 +41,14 @@ LiteDB使用一个简单的索引方案: **跳跃列表**。跳跃列表是排�
 }
 ```
 
-- 你可以使用`EnsureIndex("Address")`来对所有`Address` 嵌入式文档创建一个索引
-- 或者使用`EnsureIndex("Address.Street")`通过点分表示法为`Street`创建一个索引
-- 索引作为`BsonDocument`字段执行。如果你使用一个自定义的`ResolvePropertyName` 或 `[BsonField]` 特性，你必须使用文档的字段名而不是属性名。参考 [对象映射](Object-Mapping)。
-- 在强类型集合中，你可以使用一个lambda表达式来定义一个索引字段: `EnsureIndex(x => x.Name)`
-- 你可以使用fluent mapping api定义你的索引。参考 [对象映射](Object-Mapping)
+- You can use `EnsureIndex("Address")` to create an index to all `Address` embedded document
+- Or `EnsureIndex("Address.Street")` to create an index on `Street` using dotted notation
+- Indexes are executed as `BsonDocument` fields. If you are using a custom `ResolvePropertyName` or `[BsonField]` attribute, you must use your document field name and not the property name. See [Object Mapping](Object-Mapping).
+- You can use a lambda expression to define an index field in a strongly typed collection: `EnsureIndex(x => x.Name)`
 
-### MultiKey 索引
+### MultiKey Index
 
-当你在一个数组类型的字段上创建索引时，数组中所有值都会被包含在索引键中，这样你可以搜索数组中的任何一个值。
+When you create an index in a array type field, all values are included on index keys and you can search for any value.
 
 ```C#
 public class Customer
@@ -61,16 +58,43 @@ public class Customer
     public string[] Phones { get; set; }
 }
 
-var cusomters = db.GetCollection<Customer>("customers");
+var customers = db.GetCollection<Customer>("customers");
 
 customers.Insert(new Customer { Name = "John", Phones = new string[] { "1", "2", "5" });
 customers.Insert(new Customer { Name = "Doe", Phones = new string[] { "1", "8" });
 
-var result = customers.Query(x => x.Phones.Contains("1")); // 两个文档都返回
+customers.EnsureIndex(x => x.Phones, "$.Phones[*]");
+
+var result = customers.Query(x => x.Phones.Contains("1")); // returns both documents
 ```
 
-### 限制
+### Expressions
 
-- 索引值必须要少于512字节(BSON序列化后)
-- 每个集合可以有最多16个索引 - 包括`_id`主键
-- 在嵌入式文档中，不支持`[BsonIndex]`
+In v4 it's possible to create an index based on a expression execution with multikey values support. With this, you can index any king information that are not direct you field value, like:
+
+- `db.EnsureIndex("customer", "Name", false, "LOWER($.Name)")`
+- `db.EnsureIndex("customer", "Total", false, "SUM($.Items[*].Price)")`
+- `db.EnsureIndex("customer", "CheapBooks", false, "LOWER($.Books[@.Price < 20].Title)")`
+
+See [Expressions](Expressions) for more details about expressions.
+
+### Changes in v4
+
+- There is no more auto index creation. You always run `EnsureIndex` in your database initialization.
+- If you try query without an index, query will be runned using full search
+- If you are using a LINQ expression with no resolution to `Query` object, query engine will run query after map to object
+- When your query has an `And` operation, engine will run only 1 side with index (if exist) and another side will use full scan. This optimize results avoiding multi index queries. Try always use left
+
+```C#
+col.EnsureIndex(x => x.Name);
+col.EnsureIndex(x= > x.Age);
+
+var r = col.Find(x => x.Name == "John" && x.Age > 20 && x.Phones.Length > 1);
+```
+
+In this example, LiteDB will use `Name` index to get first results. For `Age > 20` full scan will be used over all documents which `Name == 'John'`. And them, over result of this, query `Phones.Length > 1`
+
+###  Limitations
+
+- Index values must have less than 512 bytes (after BSON serialization)
+- Max of 16 indexes per collections - including the `_id` primary key

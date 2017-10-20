@@ -1,47 +1,47 @@
-### 文件格式
+### File Format
 
-LiteDB是一个单文件数据库。但是数据库有很多不同类型的信息，像索引、集合、文档。要管理这些信息，LiteDB实现了数据库页面的概念。页面是相同信息类型的一个块，大小为4096字节，是对磁盘文件进行读/写的最小操作。共有6种页面类型：
+LiteDB is a single file database. But databases has many different types of information, like indexes, collections, documents. To manage this, LiteDB implements database pages concepts. Page is a block of same information type and has 4096 bytes. Page is the minimum read/write operation on disk file. There are 6 page types:
 
-- **头部页面（Header Page）**: 包含数据库信息，如文件版本、数据文件大小和未使用页面列表指针，数据库的第一个页面（Is the first page on database）(`PageID` = 0)。
-- **集合页面**: 每个集合使用一个页面保存所有集合信息，如名称、索引、指针和选项。所有集合在一个双向链表中互相连接。
-- **索引页面**: 用于保存索引节点。LiteDB实现了跳跃列表索引，因此每一个节点都有一个键以及一些指向其他索引节点的横向链接。
-- **数据页面**: 数据页面包含数据块。每一个数据块表示一个按BSON格式序列化的文档。如果文档比一个页面大，数据块使用一个链接指向一个扩展页面。
-- **扩展页面**: 大于一个页面的大文档，需要被序列化在多个扩展页面中。扩展页面是双向链接的，它创建一个单独的数据段来存储文档。每一个扩展页面只包含一个文档或文档的一个块。
-- **空页面**: 当一个页面被删除后会变成一个空页面。空页面会被用于下一个页面请求（用于任何类型的页面）。
+- **Header Page**: Contains database information, like file version, data file size and pointer to free list pages. Is the first page on database (`PageID` = 0).
+- **Collection Page**: Each collection use one page and hold all collection information, like name, indexes, pointers and options. All collections are connected each others by a double linked list.
+- **Index Page**: Used to hold index nodes. LiteDB implement skip list indexes, so each node has one key and levels link pointers to others index nodes.
+- **Data Page**: Data page contains data blocks. Each data block represent an document serialized in BSON format. If a document is bigger than one page, data block use a link pointer to an extended page.
+- **Extend Page**: Big documents that need more than one page, are serialized in multiples extended pages. Extended pages are double linked to create a single data segment that to store documents. Each extend page contains only one document or a chunk of a document.
+- **Empty Page**: When a page is excluded becomes a empty page. Empty pages will be use on next page request (for any kind of page).
 
-每个页面都有自己的头部和内容。头部用于管理通用数据结构，像PageID、页面类型、未使用空间。内容按每种页面类型有不同的实现。
+Each page has a own header and content. Header is used to manage common data structure like PageID, PageType, Free Space. Content are implement different on each page type.
 
-#### 页面未使用空间
+#### Page free space
 
-索引页面和数据页面包含一个元素集合（索引节点和数据块）。这些页面可以存储数据并保持更多可用空间。要在每个类型页面上保持可用空间，LiteDB实现了未使用列表页面。
+Index pages and data pages contains a collection of elements (index nodes and data blocks). This pages can store data and keep with available space to more. To hold this free space on each page type, LiteDB implements free list pages.
 
-未使用列表是一个双向链表，按可用空间排序。当数据库需要一个页面来存储数据时，使用这个列表来搜索第一个可用页面。然后，`PagerService`会修正页面顺序，并在页面上没有空间时将它从未使用列表中删除。
+Free list are a double linked list, sorted by available space. When database need a page to store data use this list to search first available page. After this, `PagerService` fix page order or remove from free list if there is no more space on page.
 
-要使相似数据关联在一起，每个集合都包含一个数据未使用列表。因此，在一个数据页面中，所有数据块是同一个集合。同理适用于索引，每个索引（在每个集合上）包含自己的未使用列表。这个方案可能需要更多磁盘空间，但读/写操作会快得多。因为数据是关联的、彼此相似的，如果你获取集合中的所有文档，那么数据库在磁盘上需要读的页面会更少。
+To create near data related, each collection contains an data free list. So, in a data page, all data blocks are of same collection. The same occurs in indexes. Each index (on each collection) contains your own free list. This solution consume more disk space but are much faster to read/write operations because data are related and near one with other. If you get all documents in a collection, database needs read less pages on disk.
 
-### 限制
+### Limits
 
-- 集合名称:
-    - 模式: `A-Z`, `_-`, `0-9`
-    - 最大长度为30字符
-    - 不区分大小写
-- 索引名称: 
-    - 模式: `A-Z`, `_-`, `0-9` (`.` 用于嵌入文档)
-    - 最大长度为30字符
-    - 区分大小写
-- BsonDocument 键名称: 
+- Collection Name:
+    - Pattern: `A-Z`, `_-`, `0-9`
+    - Maxlength of 60 chars
+    - Case insensitive
+- Index Name: 
+    - Pattern: `A-Z`, `_-`, `0-9` (`.` for nested document)
+    - Maxlength of 60 chars
+    - Case sensitive
+- BsonDocument Key Name: 
     - `A-Z`, `_-`, `0-9`
-    - 区分大小写
+    - Case sensitive
 - FileStorage FileId:
-    - 模式: 与文件系统路径/文件中一样使用。
-    - 区分大小写
-- 集合: 所有集合名称共3000字节
-- 每个集合的文档数: `UInt.MaxValue`
-- 文件存储最大文件长度: 每个文件2Gb
-- 索引键大小: BSON序列后512字节
-- BSON 文档大小: 1.044.224 字节 (~1Mb = 256 页面)
-- BSON 文档嵌套深度: 20 
-- 页面大小: 4096 字节
-- 数据页面保留字节数: 2039 字节 (like PCT FREE)
-- 索引页面保留字节数: 100 字节 (like PCT FREE)
-- 数据库最大长度: 理论上，`UInt.MaxValue` * PageSize (4096) = ~ Too big!
+    - Pattern: same used in file system path/file.
+    - Case sensitive
+- Collections: 3000 bytes to all collections names (each collection has 8 bytes of overhead)
+- Documents per collections: `UInt.MaxValue`
+- FileStorage Max File Length: 2Gb per file
+- Index key size: 512 bytes after BSON serialization
+- BSON document size: no limit (but highly recommended to keep as little as possible, under 200kb)
+- Nested Depth for BSON Documents: 20 
+- Page Size: 4096 bytes
+- DataPage Reserved Bytes: 2039 bytes (like PCT FREE)
+- IndexPage Reserved Bytes: 100 bytes (like PCT FREE)
+- Database Max Length: In theory, `UInt.MaxValue` * PageSize (4096) = 16TB ~ Too big!

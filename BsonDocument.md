@@ -1,5 +1,4 @@
-`BsonDocument`类是对LiteDB文档的一个实现。`BsonDocument`内部在一个`Dictionary<string, BsonValue>`中存储键值对。
-
+The `BsonDocument` class is LiteDB's implementation of documents. Internally, a `BsonDocument` stores key-value pairs in a `Dictionary<string, BsonValue>`.
 
 ```C#
 var customer = new BsonDocument();
@@ -12,41 +11,41 @@ customer["IsAdmin"] = new BsonValue(true);
 customer.Set("Address.Street", "Av. Protasio Alves, 1331");
 ```
 
-关于文档字段 **keys**:
+About document field **keys**:
 
-- Keys 只包含字符，数字或`_`和`-`
-- Keys 是区分大小写的
-- 不允许重复键
-- LiteDB保持原始键顺序，包括映射的类。仅有的例外是`_id`字段，它会一直是第一个字段。 
+- Keys must contains only letters, numbers or `_` and `-`
+- Keys are case-sensitive
+- Duplicate keys are not allowed
+- LiteDB keeps the original key order, including mapped classes. The only exception is for `_id` field that will always be the first field. 
 
-关于文档字段 **values**:
+About document field **values**:
 
-- Values 可以是任意BSON数据类型: Null, Int32, Int64, Double, String, Embedded Document, Array, Binary, ObjectId, Guid, Boolean, DateTime, MinValue, MaxValue
-- 当一个字段被索引，它的值在BSON序列化后必须小于512字节。
-- 无索引的值本身没有大小限制，但整个文档BSON序列化限制为1Mb。这个大小包括BSON使用的所有额外字节。
-- `_id` 字段不能是: `Null`, `MinValue` or `MaxValue`
-- `_id` 是唯一索引字段，因此值必须小于512字节
+- Values can be any BSON value data type: Null, Int32, Int64, Double, String, Embedded Document, Array, Binary, ObjectId, Guid, Boolean, DateTime, MinValue, MaxValue
+- When a field is indexed, the value must be less then 512 bytes after BSON serialization.
+- Non-indexed values themselves have no size limit, but the whole document is limited to 1Mb after BSON serialization. This size includes all extra bytes that are used by BSON.
+- `_id` field cannot be: `Null`, `MinValue` or `MaxValue`
+- `_id` is unique indexed field, so value must be less then 512 bytes
 
-关于.NET类
+About .NET classes
 
 - `BsonValue` 
-    - 这个类可以保存任何BSON数据类型，包括null，数组或文档。
-    - 对所有支持的.NET数据类型有一个隐式构造器
-    - 值不会变化
-    - `RawValue` 属性返回内部.NET对象实例
+    - This class can hold any BSON data type, including null, array or document.
+    - Has implicit constructor to all supported .NET data types
+    - Value never changes
+    - `RawValue` property that returns internal .NET object instance
 - `BsonArray` 
-    - 支持 `IEnumerable<BsonValue>`
-    - 每一个数组项可以有不同的BSON类型对象
+    - Supports `IEnumerable<BsonValue>`
+    - Each array item can have different BSON type objects
 - `BsonDocument`
-    - 缺失字段总是返回`BsonValue.Null`值
-    - `Set` 和 `Get` 方法可以配合点分表示法（dotted notation）用于访问/创建内部文档
+    - Missing fields always return `BsonValue.Null` value
+    - `Set` and `Get` methods can be used with dotted notation to access/create inner documents
 
 ```C#
-// 测试BSON值数据类型
+// Testing BSON value data type
 if(customer["Name"].IsString) { ... }
 
-// 辅助获取.NET类型
+// Helper to get .NET type
 string str = customer["Name"].AsString;
 ```
 
-要使用其他.NET数据类型，你需要一个自定义`BsonMapper`类。
+To use other .NET data types you need a custom `BsonMapper` class.

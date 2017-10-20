@@ -1,6 +1,6 @@
-LiteDB是一个文档数据库，因此集合间没有连接。但是你可以使用嵌入式文档（子文档）或在集合间创建引用。要创建此引用，你可以使用`[BsonRef]`属性，或从Fluent API映射器中使用`DbRef`方法。
+LiteDB is a document database, so there is no JOIN between collections. You can use embedded documents (sub-documents) or create a reference between collections. To create this reference you ca use `[BsonRef]` attribute or use `DbRef` method from fluent API mapper.
 
-### 在数据库初始化时映射一个引用
+### Mapping a reference on database initialization
 
 ```C#
 public class Customer
@@ -16,40 +16,44 @@ public class Order
 }
 ```
 
-如果你不做任何映射，当你保存一个`Order`时，`Customer`将被保存为一个嵌入的文档（没有链接到任何其他集合）。如果你改变`Customer`集合中的顾客名称，这个更改不会影响`Order`集合。
+If you didn't do any mapping, when you save an `Order`, `Customer` are saved as an embedded document (with no link to any other collection). If you change customer name in `Customer` collection this change will not affect `Order`.
 
 ```JS
 Order => { _id: 123, Customer: { CustomerId: 99, Name: "John Doe" } }
 ```
 
-如果你想让顾客引用只存储在`Order`集合，可以装饰你的类：
+If you want store only customer reference in `Order`, you can decorate your class:
 
 ```C#
 public class Order
 {
     public int OrderId { get; set; }
 
-    [BsonRef("customers")] // 这里"customers"是Customer集合名称
+    [BsonRef("customers")] // where "customers" are Customer collection name
     public Customer Customer { get; set; }
 }
 ```
 
-或使用Fluent API:
+Note that `BsonRef` decorates the full object being referenced, not an int `customerid` field that references an object in the other collection.
+
+Or use fluent API:
 
 ```C#
 BsonMapper.Global.Entity<Order>()
-    .DbRef(x => x.Customer, "customers"); // 这里"customers"Customer集合名称
+    .DbRef(x => x.Customer, "customers"); // where "customers" are Customer collection name
 ```
 
-现在，当你存储`Order`时，你将只存储链接引用。
+**Note:** `Customer` needs to have a `[BsonId]` defined.
+
+Now, when you store `Order` you are storing only link reference.
 
 ```JS
 Order => { _id: 123, Customer: { $id: 4, $ref: "customers"} }
 ```
 
-### 查询结果
+### Quering results
 
-当使用一个交叉集合引用查询文档时，你可以在查询前使用`Include`方法自动加载引用。
+When you query a document with a cross collection reference, you can auto load references using `Include` method before query. 
 
 ```C#
 var orders = db.GetCollection<Order>("orders");
@@ -59,7 +63,7 @@ var order1 = orders
     .FindById(1);
 ```
 
-DbRef也支持`List<T>` 或 `Array`，像这样：
+DbRef also support `List<T>` or `Array`, like:
 
 ```C#
 public class Product
@@ -80,4 +84,21 @@ BsonMapper.Global.Entity<Order>()
     .DbRef(x => x.Products, "products");
 ```
 
-从数据文件恢复对象时，如果你的`Products`字段是null或空列表，那么LiteDB将什么也不做（respect）。如果在查询中你不使用`Include`，类被加载时，只会设置`ID`（所有其他属性会一直是默认/null值）。
+LiteDB will respect if you `Products` field are null or empty list when restore from datafile. If you do not use `Include` in query, classes are loaded with only `ID` setted (all other properties will stay with default/null value).
+
+In v4, this include process occurs on BsonDocument engine level. That also support any level of include, just using `Path` syntax:
+
+```C#
+db.Find("orders", Query.All(), new string[] { "$.Customer", "$.Products[*]" });
+```
+
+If you are using in `LiteCollection` or `Repository` you can use Linq syntax too:
+
+```C#
+// repository fluent syntax
+db.Query<Order>()
+    .Include(x => x.Customer)
+    .Include(x => x.Products)
+    .ToList();
+```
+

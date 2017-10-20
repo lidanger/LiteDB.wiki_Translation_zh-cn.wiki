@@ -1,18 +1,18 @@
 # LiteDB - A .NET NoSQL Document Store
 
-欢迎来到LiteDB文档Wiki页面。在这里你会找到所有你需要的信息，以更好地了解LiteDB以及你可以怎样使用。
+Welcome to LiteDB documentation Wiki pages. Here you will find all information you need to know better LiteDB and how you can work.
 
 > Documentation for **v.1.0.x**
 
-## 准备开始
+## Getting Started
 
-LiteDB是一个简单，快速和轻量级的嵌入式.NET文档数据库。LiteDB受到MongoDB启发，它的API非常类似于MongoDB的官方.NET API。
+LiteDB is a simple, fast and lightweight embedded .NET document database. LiteDB was inspired by the MongoDB database and its API is very similar to MongoDB's official .NET API.
 
-### 如何安装
+### How to install
 
-LiteDB是一个无服务器数据库，因此不需要安装。只需要复制 [LiteDB.dll](https://github.com/mbdavid/LiteDB/releases) 到你的 Bin 文件夹并添加为引用即可。或者如果你喜欢，你可以通过 NuGet: `Install-Package LiteDB`安装。如果你要运行在一个web环境下，确认你的IIS用户对数据文件夹有写权限。
+LiteDB is a serverless database, so there is no installation. Just copy [LiteDB.dll](https://github.com/mbdavid/LiteDB/releases) into your Bin folder and add it as Reference. Or, if you prefer, you can install via NuGet: `Install-Package LiteDB`. If you are running in a web environment, make sure that your IIS user has write permission to the data folder.
 
-### First 例子
+### First example
 
 A quick example to store and search for documents:
 
@@ -68,7 +68,7 @@ db.FileStorage.Upload("my-photo-id", @"C:\Temp\picture-01.jpg");
 db.FileStorage.Download("my-photo-id", @"C:\Temp\copy-of-picture-01.jpg");
 ```
 
-## 数据结构
+## Data Structure
 
 LiteDB stores data as documents, which are JSON-like field and value pairs. Documents are a schema-less data structure. Each document has your data and structure together.
 
@@ -115,7 +115,7 @@ LiteDB uses only a subset of [BSON data types](http://bsonspec.org/spec.html). S
 |DateTime  |`System.DateTime`                                           |
 |MaxValue  |-                                                           |
 
-### JSON 扩展
+### JSON Extended
 
 To serialize a document to JSON, LiteDB uses an extended version of JSON so as not to lose any BSON type information that does not exist in JSON. Extended data type is represented as an embedded document, using an initial `$` key and value as string.
 
@@ -223,7 +223,7 @@ string str = customer["Name"].AsString;
 
 To use other .NET data types you need a custom `BsonMapper` class.
 
-## 对象映射
+## Object Mapping
 
 LiteDB supports POCO classes to strongly type documents. When you get a `LiteCollection` instance from `LiteDatabase.GetCollection<T>`, `<T>` will be your document type. If `<T>` is not a `BsonDocument`, LiteDB internally maps your class to `BsonDocument`. To do this, LiteDB uses the `BsonMapper` class:
 
@@ -243,7 +243,7 @@ var typedCustomerCollection = db.GetCollection<Customer>("customer");
 var schemelessCollection = db.GetCollection("customer"); // <T> is BsonDocument
 ```
 
-### 映射器约定
+### Mapper conventions
 
 `BsonMapper.ToDocument()` auto converts each property of a class to a document field following these conventions:
 
@@ -275,7 +275,7 @@ In addition to basic BSON types, `BsonMapper` maps others .NET types to BSON dat
 - `Nullable<T>` are accepted. If value is `null` the BSON type is Null, otherwise the mapper will use `T?`.
 - For `IDictionary<K, T>`, `K` key must be `String` or simple type (convertible using `Convert.ToString(..)`). 
 
-#### 注册一个自定义类型(Needs updating as BsonMapper.Global is not available in LiteDB 2.0)
+#### Register a custom type (Needs updating as BsonMapper.Global is not available in LiteDB 2.0)
 
 You can register your own map function, using the `RegisterType<T>` instance method. To register, you need to provide both serialize and deserialize functions.
 
@@ -291,7 +291,7 @@ BsonMapper.Global.RegisterType<Uri>
 - `deserialize` function pass a `BsonValue` object as the input parameter and except return a `<T>` value
 - `RegisterType` supports complex objects via `BsonDocument` or `BsonArray` 
 
-#### 映射选项
+#### Mapping options
 
 `BsonMapper` class settings:
 
@@ -358,7 +358,7 @@ public class Calendar
 - `isEmpty` returns true to indicate when this type is considered empty. In this example, zero will be an empty value.
 - `newId` returns a new id value. It takes a `LiteCollection<BsonDocument>` instance as an input parameter that you may use to determine the new Id. In this example, the collection is ignored and the current Ticks value is returned.
 
-### 索引定义
+### Index definition
     
 `BsonMapper` supports index definition directly on a property using the `[BsonIndex]` attribute. You can define index options like `Unique` or `IgnoreCase`. This allows you to avoid always needing to call `col.EnsureIndex("field")` before running a query.
 
@@ -389,7 +389,7 @@ To get better performance, `[BsonIndex]` checks only if the index exists, but do
 
 Do not use `[BsonIndex]` attribute on your **Id** primary key property. This property already has an unique index with the default options.
 
-## 集合
+## Collections
 
 Documents are stored and organized in collections. `LiteCollection` is a generic class to manage collections in LiteDB. Each collection must have a unique name:
 
@@ -456,12 +456,12 @@ using(var db = new LiteDatabase("mydb.db"))
 - **`EnsureIndex`** - Create a new index in a field. See [Indexes](Indexes)
 - **`DropIndex`** - Drop an existing index
 
-### 使用 `DbRef<T>`
+### Using `DbRef<T>`
 
 LiteDB is a document database, so there is no JOIN between collections. If you need reference a document in another document you can use `DbRef<T>`. This document reference can be loaded when the database is initialized or when a query is run, or after a query is finished.
 
 
-### 在数据库初始化时映射一个引用
+### Mapping a reference on database initialization
 ```C#
 public class Customer
 {
@@ -485,7 +485,7 @@ public class DatabaseSubclass : LiteDatabase {
 }
 ```
 
-### 在查询或之后映射一个引用
+### Mapping a reference on or after a query
 ```C#
 public class Customer
 {
@@ -546,7 +546,7 @@ var john = order.Customer.Item.CustomerName;
 var john = order.Customer.Fetch(db).CustomerName
 ```
 
-## 文件存储
+## FileStorage
 
 To keep its memory profile slim, LiteDB has a limited document size of 1Mb. For text documents, this is a huge size. But for many binary files, 1Mb is too small. LiteDB therefore implements `FileStorage`, a custom collection to store files and streams.
 
@@ -624,11 +624,11 @@ var files = db.FileStoage.Find("$/photos/2014/");
 `FileStorage` keeps `_files.length` at `0` when uploading each chunk. When all chunks finish uploading `FileStorage` updates `_files.length` by aggregating the size of each chunk. If you try to download a zero bytes length file, the uploaded file is corrupted. A corrupted file doesn't necessarily mean a corrupt database. 
 
 
-## 使用索引
+## Using Indexes
 
 LiteDB improves search performance by using indices on document fields. Each index stores the value of a specific field ordered by the value (and type) of the field. Without an index, LiteDB must execute a query using a full document scan. Full document scans are inefficient because LiteDB must deserialize all documents to test each one by one.
 
-### 索引实现
+### Index Implementation
 
 LiteDB uses the a simple index solution: **Skip Lists**. Skip lists are double linked sorted list with up to 32 levels. Skip lists are super easy to implement (only 15 lines of code) and statistically balanced. The results are great: insert and find results has an average of O(ln n) = 1 milion of documents = 13 steps. If you want to know more about skip lists, see [this great video](https://www.youtube.com/watch?v=kBwUoWpeH_Q). 
 
@@ -651,7 +651,7 @@ Documents are schema-less, even if they are in the same collection. So, you can 
 
 - Numbers (Int32, Int64 or Double) have the same order. If you mix these number types in the same document field, LiteDB will convert them to Double when comparing.
 
-### 索引选项
+### IndexOptions
 
 LiteDB has some options that you can use when you are creating a new index. These options can't be modified after the index is created. If an index needs to be altered, LiteDB drops the current index and creates a new one.
 
@@ -688,20 +688,20 @@ Indices are identified by document field name. LiteDB only supports 1 field per 
 - Indices are executed as `BsonDocument` fields. If you are using a custom `ResolvePropertyName` or `[BsonField]` attribute, you must use your document field name and not the property name. See [Object Mapping](Object-Mapping).
 - You can use a lambda expression to define an index field in a strongly typed collection: `EnsureIndex(x => x.Name)`
 
-### 限制
+### Limitations
 
 - Index values must have less than 512 bytes (after BSON serialization)
 - Max of 16 indexes per collections - including the `_id` primary key
 - `[BsonIndex]` is not supported in embedded documents
 
-## 查询
+## Queries
 
 In LiteDB, queries must have an index on the search field to find documents. If there is no index on the field, LiteDB automatically creates a new index with default options. To make queries, you can use:
 
 - `Query` static helper class
 - Using LINQ expressions
 
-### 查询实现
+### Query implementations
 
 `Query` is an static class that creates query criteria. Each method a different criteria operation that can be used to query documents.
 
@@ -736,7 +736,7 @@ In all queries:
 - Queries are executed in `BsonDocument` class before mapping to your object. You need to use the `BsonDocument` field name and BSON types values. If you are using a custom `ResolvePropertyName` or `[BsonField]` attribute, you must use your document field name and not the property name on your type. See [Object Mapping](Object-Mapping).
 - LiteDB does not support values as expressions, like `CreationDate == DueDate`.
 
-### Find(), FindById(), FindOne() 和 FindAll()
+### Find(), FindById(), FindOne() and FindAll()
 
 Collections are 4 ways to return documents:
 
@@ -763,7 +763,7 @@ var result = collection
     }); // Transform
 ```
 
-### Count() 和 Exists()
+### Count() and Exists()
 
 These two methods are useful because you can count documents (or check if a document exists) without deserializing the document. These methods use `In`
 
@@ -779,7 +779,7 @@ var count = collection.Find(Query.EQ("Name", "John Doe")).Count();
 - If the `Name` field does not have an index, LiteDB will deserialize the document but will not run the mapper. Still faster than `Find().Count()`
 - The same idea applies when using `Exists()`, which is again better than using `Count() >= 1`. Count needs to visit all matched results and `Exists()` stops on first match (similar to LINQ's `Any` extension method).
 
-### Min() 和 Max()
+### Min() and Max()
 
 LiteDB uses a skip list implementation for indices (See [Indexes](Indexes)). Collections offer `Min` and `Max` index values. The implementation is:
 
@@ -788,7 +788,7 @@ LiteDB uses a skip list implementation for indices (See [Indexes](Indexes)). Col
 
 This `Max` operation are used on `AutoId` for `Int32` types. It's fast to get this value because it needs to read only two index nodes (tail + previous).
 
-### LINQ 表达式
+### LINQ expressions
 
 Some LiteDB methods support predicates to allow you to easily query strongly typed documents.  If you are working with `BsonDocument`, you need to use classic `Query` class methods. 
 
@@ -806,9 +806,9 @@ var results = collection.Find(x => x.Name.StartsWith("John") && x.Age > 30);
 - Property name support inner document field: `x => x.Name.Last == "Doe"`
 - Behind the scene, LINQ expressions are converted to `Query` implementations using `QueryVisitor` class.
 
-## 数据库如何工作
+## How Database Works
 
-### 文件格式
+### File Format
 
 LiteDB is a single file database. But databases has many different types of information, like indexes, collections, documents. To manage this, LiteDB implements database pages concepts. Page is a block of same information type and has 4096 bytes. Page is the minimum read/write operation on disk file. There are 6 page types:
 
@@ -821,7 +821,7 @@ LiteDB is a single file database. But databases has many different types of info
 
 Each page has a own header and content. Header is used to manage common data structure like PageID, PageType, Free Space. Content are implement different on each page type.
 
-#### 页面未使用空间
+#### Page free space
 
 Index pages and data pages contains a collection of elements (index nodes and data blocks). This pages can store data and keep with available space to more. To hold this free space on each page type, LiteDB implements free list pages.
 
@@ -831,7 +831,7 @@ To create near data related, each collection contains an data free list. So, in 
 
 You can use `dump` command on shell to see all pages and basic information of each page. I used this to debug linked lists.
 
-### 连接字符串
+### Connection String
 
 When you open a database file, you can just use file name as connection string or use more connection parameters like:
 
@@ -851,7 +851,7 @@ var db = new LiteDatabase("userdb");
 var db = new LiteDatabase("filename=C:\Path\mydb.db; journal=false; version=5");
 ```
 
-### 限制
+### Limits
 
 - Collection Name:
     - Pattern: `A-Z`, `_-`, `0-9`
@@ -878,7 +878,7 @@ var db = new LiteDatabase("filename=C:\Path\mydb.db; journal=false; version=5");
 - IndexPage Reserved Bytes: 100 bytes (like PCT FREE)
 - Database Max Length: In theory, `UInt.MaxValue` * PageSize (4096) = ~ Too big!
 
-## 更新数据库版本
+## Updating Database Version
 
 LiteDB is has a scheme less data structure. But what happens if you need initialize your database with some data in first time use? And if your database must be update (after deploy your app) and you don't know which version user datafile is?
 
@@ -942,7 +942,7 @@ using(var db = new AppDB("filename=user.db;version=4"))
 }
 ```
 
-## 事务和并发
+## Transactions and Concurrency
 
 LiteDB is has a scheme less data structure. But what happens if you need initialize your database with some data in first time use? And if your database must be update (after deploy your app) and you don't know which version user datafile is?
 
@@ -1006,11 +1006,11 @@ using(var db = new AppDB("filename=user.db;version=4"))
 }
 ```
 
-## 日志 / 恢复
+## Journaling / Recovery
 
 LiteDB is an ACID (Atomicity, Consistency, Isolation, Durability) database, so your data transactions are always consistent across concurrency access.
 
-### 日志
+### Journaling
 
 To guarantee data integrity and fail tolerance, LiteDB use a temporary file to write all changes before write on data file. Before write direct to disk, LiteDB create a temp file (called committed journal file) to store all dirty pages. The journal is always located in the same directory as the database file and has the same name as the database file except with the `-journal` appended.
 
@@ -1040,9 +1040,9 @@ using(var db = new LiteDatabase("MyDatabase.db"))
 }
 ```
 
-### 参考
+### Reference
 
-#### Shell控制台命令
+#### Shell console commands
 
 The commands here works only in console application `LiteDB.Shell.exe`:
 
@@ -1058,7 +1058,7 @@ The commands here works only in console application `LiteDB.Shell.exe`:
 - **`/<command>/`** - Supports multiline command
 - **`quit`** - Exit shell application
 
-#### 集合命令
+#### Collections commands
 
 Syntax: `db.<collection>.<command>`
 
@@ -1115,7 +1115,7 @@ Syntax: `db.<collection>.<command>`
 - `<filter>` = `<filter> [and|or] <filter>`
 - `<jsonDoc>` and `<jsonValue>` are JSON extended format. See [Data Structure](Data-Structure).
 
-#### 文件存储
+#### FileStorage
 
 Syntax: `fs.<command>`
 
@@ -1137,7 +1137,7 @@ Syntax: `fs.<command>`
     - `fs.find`
     - `fs.find $/photos/`
 
-#### 数据库命令
+#### Database commands
 
 - **`begin`** - Begin a new transaction
 - **`commit`** - Commit current transaction

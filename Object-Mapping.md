@@ -1,7 +1,7 @@
-对强类型文档LiteDB支持POCO类。当你从`LiteDatabase.GetCollection<T>`获得一个`LiteCollection`实例时，`<T>`将是你的文档类型。如果`<T>`不是一个`BsonDocument`，LiteDB在内部将你的类映射为`BsonDocument`。要做到这一点，LiteDB使用了`BsonMapper`类：
+LiteDB supports POCO classes to strongly type documents. When you get a `LiteCollection` instance from `LiteDatabase.GetCollection<T>`, `<T>` will be your document type. If `<T>` is not a `BsonDocument`, LiteDB internally maps your class to `BsonDocument`. To do this, LiteDB uses the `BsonMapper` class:
 
 ```C#
-// 简单的强类型文档
+// Simple strongly-typed document
 public class Customer
 {
     public ObjectId CustomerId { get; set; }
@@ -16,24 +16,24 @@ var typedCustomerCollection = db.GetCollection<Customer>("customer");
 var schemelessCollection = db.GetCollection("customer"); // <T> is BsonDocument
 ```
 
-### 映射器约定
+### Mapper conventions
 
-`BsonMapper.ToDocument()`将一个类的每个属性自动转换为文档字段时遵循这些约定：
+`BsonMapper.ToDocument()` auto converts each property of a class to a document field following these conventions:
 
-- 类必须是_**public，有一个公共的无参数构造函数**_
-- 属性必须是公共的
-- 属性可以是只读或读/写
-- 类必须有一个`Id`属性、`<ClassName>Id`属性或任何使用`[BsonId]`特性的属性，或使用fluent api映射。
-- 一个属性可以使用`[BsonIgnore]`来装饰以保证不映射到文档字段
-- 一个属性可以使用`[BsonField]`来装饰以定制文档字段的名称
-- 不允许循环引用
-- 内部类最大深度20
-- 类字段不会转换到文档
-- 你可以使用`BsonMapper`的全局实例(`BsonMapper.Global`)或在`LiteDatabase`的构造函数中传递给一个自定义（BsonMapper）实例。可以在一个单独的地方保存此实例，以防止你每次使用数据库时重新创建所有映射。
+- Classes must be _**public with a public parameterless constructor**_
+- Properties must be public
+- Properties can be read-only or read/write
+- The class must have an `Id` property, `<ClassName>Id` property or any property with `[BsonId]` attribute or mapped by fluent api.
+- A property can be decorated with `[BsonIgnore]` to not be mapped to a document field
+- A property can be decorated with `[BsonField]` to customize the name of the document field
+- No circular references are allowed
+- Max depth of 20 inner classes
+- Class fields are not converted to document
+- You can use `BsonMapper` global instance (`BsonMapper.Global`) or a custom instance and pass to `LiteDatabase` in constructor. Keep this instance in a single place to avoid re-creating all mapping each time you use database.
 
-除了基本的BSON类型，`BsonMapper`也将其他.NET类型映射到BSON数据库：
+In addition to basic BSON types, `BsonMapper` maps others .NET types to BSON data type:
 
-|.NET 类型                          |BSON 类型     |
+|.NET type                          |BSON type     |
 |-----------------------------------|--------------|
 |`Int16`, `UInt16`, `Byte`, `SByte` |Int32         |
 |`UInt32` , `UInt64`                |Int64         |
@@ -43,14 +43,14 @@ var schemelessCollection = db.GetCollection("customer"); // <T> is BsonDocument
 |`T[]`                              |Array         |
 |`NameValueCollection`              |Document      |
 |`IDictionary<K,T>`                 |Document      |
-|任何其他.NET类型                     |Document      |
+|Any other .NET type                |Document      |
 
-- `Nullable<T>`是被接受的。如果值是`null`，BSON类型将是Null，否则映射器会使用`T?`。
-- 对于`IDictionary<K, T>`，`K`键必须是`String`或简单类型(可以使用`Convert.ToString(..)`转换为String)。 
+- `Nullable<T>` are accepted. If value is `null` the BSON type is Null, otherwise the mapper will use `T?`.
+- For `IDictionary<K, T>`, `K` key must be `String` or simple type (convertible using `Convert.ToString(..)`). 
 
-#### 注册一个自定义类型
+#### Register a custom type
 
-你可以使用`RegisterType<T>`实例方法注册你自己的映射函数。注册时，你需要提供序列化和反序列化两个函数。
+You can register your own map function, using the `RegisterType<T>` instance method. To register, you need to provide both serialize and deserialize functions.
 
 ```C#
 BsonMapper.Global.RegisterType<Uri>
@@ -60,22 +60,22 @@ BsonMapper.Global.RegisterType<Uri>
 );
 ```
 
-- `serialize` 函数传递一个`<T>`对象实例为输入参数并期望返回一个`BsonValue`
-- `deserialize` 函数传递一个`BsonValue`对象为输入参数并期望返回一个`<T>`值
-- `RegisterType` 通过`BsonDocument`或`BsonArray`支持复杂对象
+- `serialize` functions pass a `<T>` object instance as the input parameter and expect return a `BsonValue`
+- `deserialize` function pass a `BsonValue` object as the input parameter and expect return a `<T>` value
+- `RegisterType` supports complex objects via `BsonDocument` or `BsonArray` 
 
-#### 映射选项
+#### Mapping options
 
-`BsonMapper`类设置:
+`BsonMapper` class settings:
 
-|名称                   |默认值   |描述                                                        |
+|Name                   |Default |Description                                                |
 |-----------------------|--------|-----------------------------------------------------------|
-|`SerializeNullValues`  |false   |如果值是`null`，序列化此字段                                  |
-|`TrimWhitespace`       |true    |在映射到文档前修剪字符串属性                                   |
-|`EmptyStringToNull`    |true    |空字符串转换为`null`                                         |
-|`ResolvePropertyName`  |(s) => s|一个函数来映射属性名称到文档字段名                              |
+|`SerializeNullValues`  |false   |Serialize field if value is `null`                         |
+|`TrimWhitespace`       |true    |Trim strings properties before mapping to document         |
+|`EmptyStringToNull`    |true    |Empty strings convert to `null`                            |
+|`ResolvePropertyName`  |(s) => s|A function to map property name to document field name     |
 
-`BsonMapper`提供2个预定义的函数来解析属性名: `UseCamelCase()` 和 `UseLowerCaseDelimiter('_')`.
+`BsonMapper` offers 2 predefined functions to resolve property name: `UseCamelCase()` and `UseLowerCaseDelimiter('_')`.
 
 ```C#
 BsonMapper.Global.UseLowerCaseDelimiter('_');
@@ -99,70 +99,26 @@ var doe = doc["customerLastName"].AsString;
 
 ### AutoId
 
-默认情况下，插入时类型化文档将接收一个自动的**Id**值。LiteDB对这种数据类型支持auto-id： 
+In v4, AutoId is moved to engine level (BsonDocument). There are 4 built-in auto-id implemented:
 
-|.NET 数据类型    |新值                                           |
-|----------------|----------------------------------------------|
-|`ObjectId`      |`ObjectId.NewObjectId()`                      |
-|`Guid`          |`Guid.NewGuid()`                              |
-|`Int32`         |自增，每个集合都有，从1开始                       |
+- `ObjectId`: `ObjectId.NewObjectId()`
+- `Guid`: `Guid.NewGuid()` method
+- `Int32/Int64`: New collection sequence
+- `DateTime`: `DateTime.Now`
 
-但是如果你不想使用任何内置方法，或者想为**Id**使用另一个数据类型，你可以自己设置它：
-
-```C#
-var customer = new Customer { Id = "john-doe", Name = "John Doe" };
-```
-
-你也可以使用`RegisterAutoId<T>`创建你自己的auto-id函数：
-
-```C#
-BsonMapper.Global.RegisterAutoId<long>
-(
-    isEmpty: (value) => value == 0,
-    newId: (collection) => DateTime.UtcNow.Ticks
-);
-
-public class Calendar
-{
-    public long CalendarId { get; set; }
-}
-```
-
-- `isEmpty`返回true来指示这个类型被认为是空的。在这个例子中，0将会是一个空值。
-- `newId`返回一个新id值。它将一个`LiteCollection<BsonDocument>`实例作为一个输入参数，这样你可以使用它来确定新Id。在这个例子中，`collection`被忽略，而返回Ticks值。
-
-### Index 定义
-    
-`BsonMapper`支持直接使用`[BsonIndex]`特性在一个属性上定义索引。你可以将你的索引为定义唯一的(默认是非唯一的)。当你执行一个查询时，如果无索引，LiteDB也支持自动创建索引。
-
-```C#
-public class Customer
-{
-    public int Id { get; set; }
-    
-    [BsonIndex]
-    public string Name { get; set; }
-    
-    [BsonIndex(true)]
-    public string Email { get; set; }
-}
-```
-
-不要在你的**Id**主键属性上使用`[BsonIndex]`特性。默认情况下，这个属性已经有一个唯一索引。
+Auto Id are used only when there `_id` is missing when inserting. In strong-typed document, `BsonMapper` remove `_id` field from "empty" values (like `0` in `Int` or `Guid.Empty` in `Guid`)
 
 ### Fluent Mapping
 
-LiteDB提供了一个完整的fluent API。它可以不使用特性创建自定义映射，保持你的领域类没有外部引用。
+LiteDB offers a complete fluent API to create custom mapping without using attributes, keeping you domain classes without external references.
 
-Fluent API使用`EntityBuilder`来添加自定义映射到你的类。
+Fluent API use `EntityBuilder` to add custom mappings to your classes.
 
 ```C#
 var mapper = BsonMapper.Global;
 
 mapper.Entity<MyEntity>()
-    .Id(x => x.MyCustomKey) // 设置你的文档ID
-    .Ignore(x => x.DoNotSerializeThis) // 忽略这个属性(不做存储)
-    .Field(x => x.CustomerName, "cust_name") // 重命名文档字段
-    .Index(x => x.Address.Number, true); // 创建唯一索引
-
+    .Id(x => x.MyCustomKey) // set your document ID
+    .Ignore(x => x.DoNotSerializeThis) // ignore this property (do not store)
+    .Field(x => x.CustomerName, "cust_name"); // rename document field
 ```

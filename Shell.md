@@ -1,64 +1,71 @@
-LiteDB项目有一个简单、实用的控制台应用程序（LiteDB.Shell.exe），可以用于对你的LiteDB数据库进行查看、更新和测试你的数据。Shell工具使用的是一个断开的'LiteEngine'实例，因此每条命令执行时会先连接，然后执行，再断开。
+LiteDB project has a simple console application (LiteDB.Shell.exe) that can be used to work with your databases. It's very useful to see, update and test your data.
 
-### 参考
+In v4, LiteDB back shell command support into `LiteDB.dll`, so now shell commands are part of LiteDB (not only an external tool).
 
-#### Shell控制台命令
+### Reference
 
-这里的命令只适用于控制台应用程序‘LiteDB.Shell.exe’：
+#### Shell console commands
 
-- **`help [full]`** - 显示基本的或全部帮助命令
-- **`open <filename|connectionString>`** - 打开新数据库。如果不存在，创建一个新的。可以传递一个使用所有选项的连接字符串(如密码或超时)
-- **`close`** - 关闭当前数据库
-- **`pretty`** - 以好看的格式显示JSON
-- **`ed`** - 在notepad.exe中打开编辑上一条命令
-- **`run <filename>`** - 读filename并添加每一行为一个新命令
-- **`spool [on|off]`** - 打开/关闭所有命令的重定向
-- **`timer`** - 在命令提示符显示计时器
-- **`--`** - 注释 (忽略行剩余部分)
-- **`/<command>/`** - 支持多行命令
-- **`upgrade /<filename|connectionString>/`** - 从LiteDB v2升级数据文件
-- **`version`** - 显示LiteDB程序集版本
-- **`quit`** - 退出shell应用程序
+The commands here works only in console application `LiteDB.Shell.exe`:
 
-#### 集合命令
+- **`help [full]`** - Display basic or full commands help
+- **`open <filename|connectionString>`** - Open new database. If not exists, create a new one. Can be passed a connection string with all options (like password or timeout)
+- **`close`** - Close current database
+- **`pretty`** - Show JSON in pretty format
+- **`ed`** - Open notepad.exe with last command to edit
+- **`run <filename>`** - Read filename and add each line as a new command
+- **`spool [on|off]`** - Turn on/off spool of all commands
+- **`timer`** - Show a timer on command prompt
+- **`--`** - Comments (ignore rest of line)
+- **`/<command>/`** - Supports multiline command
+- **`upgrade /<filename|connectionString>/`** - Upgrade datafile from LiteDB v2
+- **`version`** - Show LiteDB assembly version
+- **`quit`** - Exit shell application
 
-语法: `db.<collection>.<command>`
+#### Collections commands
 
-- **`insert <jsonDoc>`** - 使用查询过滤语法找到一个文档
+Syntax: `db.<collection>.<command>`
+
+- **`insert <jsonDoc>`** - Find a document using query filter syntax
     - `db.customer.insert { _id:1, Name: "John Doe", Age: 38 }`
-    - `db.customer.insert { Name: "John Doe" }` - 自动创建Id作为`ObjectId`
+    - `db.customer.insert { Name: "John Doe" }` - Auto create Id as `ObjectId`
 
-- **`bulk <filename.json>`** - 插入一个JSON文件中的所有文档。JSON文件必须是一个JSON文档数组
+- **`bulk <filename.json>`** - Insert all documents inside a JSON file. JSON file must be an JSON array of documents
     - `db.customer.bulk my-documents.json`
 
-- **`update <jsonDoc>`** - 使用`_id`更新一个文档
+- **`update <jsonDoc>`** - Update a existing document using `_id`
     - `db.customer.update { _id:1, Name: "Joana Doe", Age: 29 }`
 
-- **`delete <filter>`** - 使用过滤语法删除文档
+- **`update <field|path>=<value|expression>, [..] [where <filter>]`** - Update multiple documents fields using filter query
+    - `db.customer.update Name = "John" where _id = 1`
+    - `db.customer.update Age = $.Age + 1 where _id > 0`
+    - `db.customer.update Addresses[*].Full = Addresses[*].Street + ", " + Addresses[*].Number`
+
+- **`delete <filter>`** - Delete documents using filter syntax
     - `db.customer.delete _id = 1`
     - `db.customer.delete Name like "Jo"`
 
-- **`ensureIndex <field> [true|<jsonOptions>]`** - 在集合field字段上创建一个新的索引。支持json选项[参考Indexes](Indexes)
-    - `db.customers.ensureIndex Name true` - 创建一个唯一索引
-    - `db.customers.ensureIndex Name { unique: true, removeAccents: false }`
+- **`ensureIndex <field|name> [unique] [using <expr>]`** - Create a new index on collection in field. Support json options [See Indexes](Indexes)
+    - `db.customers.ensureIndex Name unique` - Create a unique index
+    - `db.customers.ensureIndex NameLower using LOWER($.Name)`
 
-- **`indexes`** - 列出集合上的所有索引
+- **`indexes`** - List all indexes on collections
     - `db.customers.indexes`
 
-- **`dropIndex <field>`** - 终止一个索引
+- **`dropIndex <field|name>`** - Drop an index
     - `db.customers.dropIndex Name`
 
-- **`drop`** - 删除一个集合以及所有包含的文档。如果不存在返回
+- **`drop`** - Drop a collection and all documents inside. Return false in not exists
     - `db.customer.drop`
 
-- **`rename`** - 重命名一个集合。如果成功返回true，出现错误返回false
+- **`rename`** - Rename a collection. Return true if success or false in an error occurs
     - `db.customer.rename my_customers`
 
-- **`count <filter>`** - 使用定义的过滤器统计文档。参考如下`<filter>`语法
+- **`count <filter>`** - Count documents with defined filter. See `<filter>` syntax below
     - `db.customer.count Name = "John Doe"`
-    - `db.customer.count Age between [20, 40]
+    - `db.customer.count Age between [20, 40]`
 
-- **`min <field>`** - 获取字段索引最小的值
+- **`min <field>`** - Get lowest value in field index
     - `db.customer.min _id`
     - `db.customer.min Age`
 
@@ -66,43 +73,49 @@ LiteDB项目有一个简单、实用的控制台应用程序（LiteDB.Shell.exe�
     - `db.customer.max _id`
     - `db.customer.max Age`
 
-- **`find [filter][skip N][limit M]`** - 使用查询过滤语法找到文档。参考如下`<filter>`语法
+- **`find [filter][skip N][limit M][includes p0, p1, ..]`** - Find documents using query filter syntax.  See `<filter>` syntax below
     - `db.customer.find`
     - `db.customer.find limit 10`
     - `db.customer.find Name = "John Doe"`
     - `db.customer.find Age between [20, 40]`
     - `db.customer.find Name LIKE "John" and Age > 30`
+    - `db.customer.find skip 10 limit 10 includes $.Orders[*]`
+
+- **`select [path|expr] as Name1, [path|expr] [where <filter>][skip N][limit M][include p0, p1, ..]`** - Find and transform documents
+    - `db.customer.select $ where Age > 30`
+    - `db.customer.select LOWER($.Addresses[*].Street)  where Age > 30`
+    - `db.customer.select $.Name as Name, ARRAY($.Addresses[@.City = 'NY']) as addresses where Age > 30`
 
 - `<filter>` = `<field> [=|>|>=|<|<=|!=|like|contains|in|between] <jsonValue>` 
 - `<filter>` = `<filter> [and|or] <filter>`
-- `<jsonDoc>`和`<jsonValue>` 是JSON 扩展格式。参考 [Data Structure](Data-Structure).
+- `<jsonDoc>` and `<jsonValue>` are JSON extended format. See [Data Structure](Data-Structure).
 
-#### 文件存储
+#### FileStorage
 
-语法: `fs.<command>`
+Syntax: `fs.<command>`
 
-- **`upload <fileId> <filename>`** - 上传一个本地文件到数据库。如果存在fileId，覆盖数据内容
+- **`upload <fileId> <filename>`** - Upload a new local file to database. If fileId exists, override data content
     - `fs.upload my-file picture.jpg`
     - `fs.upload $/photos/pic-001 C:\Temp\mypictures\picture-1.jpg`
 
-- **`download <fileId> <filename>`** - 下载已存在的数据库文件为一个本地文件。
+- **`download <fileId> <filename>`** - Download existing database file to a local file.
     - `fs.download my-file copy-picture.jpg`
     - `fs.download $/photos/pic-001 C:\Temp\mypictures\copy-picture-1.jpg`
 
-- **`update <fileId> <jsonDoc>`** - 更新文件元数据
+- **`update <fileId> <jsonDoc>`** - Update file metadata
     - `fs.update my-file { user: "John", machine: "srv001" }`
 
-- **`delete <fileId>`** - 删除一个文件
+- **`delete <fileId>`** - Delete a file
     - `fs.delete my-file`
 
-- **`find [fileId]`** - 列出数据库中的所有文件或从fileId参数开始
+- **`find [fileId]`** - List all files inside database or starting with fileId parameter
     - `fs.find`
     - `fs.find $/photos/`
 
-#### 数据库实用工具
+#### Database utils
 
-语法: `db.<command>`
+Syntax: `db.<command>`
 
-- **`userversion [N]`** - 获取/设置用户数据库文件版本
+- **`userversion [N]`** - Get/Set user database file version
 
-- **`shrink [password]`** - 压缩数据库，删除空页和改变密码（可选）。如果未提供密码，新数据文件不会加密。
+- **`shrink [password]`** - Reduce database removing empty pages and change password (optional). If password was not provide, new datafile will be not encrypted.
