@@ -1,25 +1,25 @@
-Query filter document inside a collection in three ways:
+查询按三种方式过滤一个集合中的文档：
 
-- Indexed based search (best option). See [Indexes](Indexes)
-- Full scan on BsonDocument (slower but more powerful)
-- LINQ to object (slower but convenient)
+- 基于索引的搜索 (最好的选项)。参考[索引](Indexes)
+- BsonDocument 上的全扫描 (更慢但更强大)
+- LINQ to object (更慢但方便)
 
-### Query implementations
+### 查询实现
 
-`Query` is an static class that creates query criteria. Each method a different criteria operation that can be used to query documents.
+`Query` 是一个生成查询条件的静态类。每个方法代表一个不同的条件操作，可以用于查询文档。
 
-- **`Query.All`** - Returns all documents. Can be specified an index field to read in ascending or descending index order.
-- **`Query.EQ`** - Find document are equals (==) to value.
-- **`Query.LT/LTE`** - Find documents less then (<) or less then equals (<=) to value.
-- **`Query.GT/GTE`** - Find documents greater then (>) or greater then equals (>=) to value.
-- **`Query.Between`** - Find documents between start/end value.
-- **`Query.In`** - Find documents that are equals of listed values.
-- **`Query.Not`** - Find documents that are NOT equals (!=) to value.
-- **`Query.StartsWith`** - Find documents that strings starts with value. Valid only for string data type.
-- **`Query.Contains`** - Find documents that strings contains value. Valid only for string data type. This query do index search, only index scan (slow for many documents).
-- **`Query.Where`** - Find documents based in a `Func<BsonValue, bool>` predicate, where `BsonValue` are each key in index. It's a full index scan based query.
-- **`Query.And`** - Apply intersection between two queries results. 
-- **`Query.Or`** - Apply union between two queries results. 
+- **`Query.All`** - 返回所有文档。可以指定一个索引字段，按升序或降序来读取。
+- **`Query.EQ`** - 查找等于 (==) 值的文档。
+- **`Query.LT/LTE`** - 查找小于 (<) 或小于等于 (<=) 值的文档。
+- **`Query.GT/GTE`** - 查找大于 (>) 或大于等于 (>=) 值的文档。
+- **`Query.Between`** - 查找在 start/end 值之间的文档。
+- **`Query.In`** - 查找等于列出的的值的文档。
+- **`Query.Not`** - 查找不等于 (!=) 值的文档。
+- **`Query.StartsWith`** - 查找字符串值开始于值的文档。只对字符串数据类型有效。
+- **`Query.Contains`** - 查找字符串值包含值的文档。只对字符串数据类型有效。此查询执行索引搜索，只是索引扫描 (对很多文档来说很慢)。
+- **`Query.Where`** - 基于 `Func<BsonValue, bool>` 谓词查找文档，这里，`BsonValue` 索引键。这是一个基于全索引扫描的查询。
+- **`Query.And`** - 在两个查询结果间取交集。 
+- **`Query.Or`** - 在两个查询结果间取并集。 
 
 ```C#
 var results = col.Find(Query.EQ("Name", "John Doe"));
@@ -32,83 +32,83 @@ var results = col.Find(Query.And(
 
 var results = col.Find(Query.StartsWith("Name", "Jo"));
 
-// Query using multikey index (where products are an array of embedded documents)
+// 使用多键索引查询 (这里 products 是一个嵌入的文档数据)
 var results = col.Find(Query.GT("Products.Price", 100))
 
-// Execute Func in each key in Name index
+// 在 Name 索引的每个键上执行 Func 
 var results = col.Find(Query.Where("Name", name => name.AsString.Length > 20));
 
-// get last added 100 objects of the collection
+// 获得集合最后添加的一 100 个对象
 var results = collection.Find(Query.All(Query.Descending)), limit: 100);
 
-// find top 100 oldest persons aged between 20 and 30
+// 查找20到30之间年龄最大的100个人
 var results = col.Find(Query.And(Query.All("Age", Query.Descending), Query.Between("Age", 20, 30)), limit: 100);
 ```
 
-In all queries:
+在所有的查询中：
 
-- In index search, **Field** must be an index name or field in document.
-- When no index using, **Field** can be `Path` or an `Expression`
-- **Field** name on left side, **Value** (or values) on right side
-- Queries are executed in `BsonDocument` class before mapping to your object. You need to use the `BsonDocument` field name and BSON types values. If you are using a custom `ResolvePropertyName` or `[BsonField]` attribute, you must use your document field name and not the property name on your type. See [Object Mapping](Object-Mapping).
+- 在索引搜索中，**Field** 必须一个索引名称或文档的字段。
+- 如果没有使用索引，**Field** 可以是 `路径` 或一个 `表达式`
+- **Field** 名称在左边，**Value** (或 values) 在右边
+- 查询在 `BsonDocument` 类映射到你的对象之前执行。你需要使用 `BsonDocument` 字段名称和 BSON 类型值。如果你使用了自定义的 `ResolvePropertyName` 或 `[BsonField]` 特性，你必须使用文档字段名称，而不是类型的属性名称。参考[对象映射](Object-Mapping).
 
-### Find(), FindById(), FindOne() and FindAll()
+### Find(), FindById(), FindOne() 和 FindAll()
 
-Collections are 4 ways to return documents:
+集合以4种方式返回文档：
 
-- **`FindAll`**: Returns all documents on collection
-- **`FindOne`**: Returns `FirstOrDefault` result of `Find()`
-- **`FindById`**: Returns `SingleOrDefault` result of `Find()` by using primary key `_id` index.
-- **`Find`**: Return documents using `Query` builder or LINQ expression on collection.
+- **`FindAll`**: 返回集合的所有文档n
+- **`FindOne`**: 返回 `Find()` 结果的 `FirstOrDefault`
+- **`FindById`**: 返回使用主键`_id`索引 `Find()` 的结果的 `SingleOrDefault`。
+- **`Find`**: 返回使用 `Query` 构建器或 LINQ 表达式查询的集合文档。
 
-`Find()` supports `Skip` and `Limit` parameters. These operations are used at the index level, so it's more efficient than in LINQ to Objects.
+`Find()` 支持 `Skip` 和 `Limit` 参数。这些操作使用在索引级别，因此比 LINQ to Objects 更高级。
 
-`Find()` method returns an `IEnumerable` of documents. If you want do more complex filters, value as expressions, sorting or transforms results you can use LINQ to Objects.
+`Find()` 方法返回文档的一个 `IEnumerable`。如果你想做更复杂的过滤，如，值作为表达式，排序或转换的结果，你可以使用 LINQ to Objects。
 
-Returning an `IEnumerable` your code still connected to datafile. Only when you finish consume all data, datafile will be disconected.
+返回一个 `IEnumerable` 的时候，你的代码仍然在连接着数据文件。只有当你消耗完所有查询到的数据，数据文件才会断开。
 
 ```C#
 col.EnsureIndex(x => x.Name);
 
 var result = col
-    .Find(Query.EQ("Name", "John Doe")) // This filter is executed in LiteDB using index
-    .Where(x => x.CreationDate >= x.DueDate.AddDays(-5)) // This filter is executed by LINQ to Object
+    .Find(Query.EQ("Name", "John Doe")) // 此过滤器在 LiteDB 中使用索引执行
+    .Where(x => x.CreationDate >= x.DueDate.AddDays(-5)) // 此过滤器通过 LINQ to Object 执行
     .OrderBy(x => x.Age)
     .Select(x => new 
     { 
         FullName = x.FirstName + " " + x.LastName, 
         DueDays = x.DueDate - x.CreationDate 
-    }); // Transform
+    }); // 转换
 ```
 
-### Count() and Exists()
+### Count() 和 Exists()
 
-These two methods are useful because you can count documents (or check if a document exists) without deserializing the document.
+这两个方法非常有用，因为使用它们你可以不用反序列化而统计文档 (或者检查文档是否存在)。
 
 ```C#
-// This way is more efficient
+// 这种方式更高效
 var count = collection.Count(Query.EQ("Name", "John Doe"));
 
-// Than use Find + Count
+// 比使用 Find + Count
 var count = collection.Find(Query.EQ("Name", "John Doe")).Count();
 ```
 
-- In the first count, LiteDB uses the index to search and count the number of index occurrences of "Name = John" without deserializing and mapping the document.
-- If the `Name` field does not have an index, LiteDB will deserialize the document but will not run the mapper. Still faster than `Find().Count()`
-- The same idea applies when using `Exists()`, which is again better than using `Count() >= 1`. Count needs to visit all matched results and `Exists()` stops on first match (similar to LINQ's `Any` extension method).
+- 在第一个统计中，LiteDB 使用索引来搜索，并统计索引出现 "Name = John" 的数值，而没有反序列化和映射文档。
+- 如果 `Name` 字段没有索引，LiteDB 会反序列化文档，但不会运行映射器。仍然比 `Find().Count()` 快。
+- 同样的道理适用于使用 `Exists()`，它比使用 `Count() >= 1` 更高效。Count 需要访问所有匹配的结果，而 `Exists()` 在第一个匹配后就停止 (类似于 LINQ 的 `Any` 扩展方法)。
 
-### Min() and Max()
+### Min() 和 Max()
 
-LiteDB uses a skip list implementation for indexes (See [Indexes](Indexes)). Collections offer `Min` and `Max` index values. The implementation is:
+LiteDB 使用跳跃列表索引索引 (参考[索引](Indexes))。集合提供了 `Min` 和 `Max` 索引名称。实现如下：
 
-- **`Min`** - Read head index node (MinValue BSON data type) and move to next node. This node is the lowest value in index. If index are empty, returns MinValue. Lowest value is not the first value!
-- **`Max`** - Read tail index node (MaxValue BSON data type) and move to previous node. This node is the highest value on index. If index are empty, returns MaxValue. Highest value is not the last value!
+- **`Min`** - 读取头索引节点 (MinValue BSON 数据类型) 并移动到下一个节点。此节点是索引中最低的一个值。如果索引为空，返回 MinValue。最低值并不是第一个值!
+- **`Max`** - 读取尾索引节点 (MaxValue BSON 数据类型) 并移动到下一个节点。此节点索引中最高的一个值。如果索引为空，返回 MaxValue。最高值并不是最后一个值!
 
-Min/Max required a created index in field.
+Min/Max 需要在字段上有一个已创建的索引。
 
-### LINQ expressions
+### LINQ 表达式
 
-Some LiteDB methods support predicates to allow you to easily query strongly typed documents.  If you are working with `BsonDocument`, you need to use classic `Query` class methods. 
+一些 LiteDB 方法支持谓词，这可以方便你简单地查询强类型文档。如果你用的是 `BsonDocument`，你需要使用经典的 `Query` 类方法。 
 
 ```C#
 col.Find(x => x.Name == "John Doe")
@@ -120,21 +120,21 @@ col.Find(x => x.Age > 30)
 col.Find(x => x.Name.StartsWith("John") && x.Age > 30)
 // Query.And(Query.StartsWith("Name", "John"), Query.GT("Age", 30))
 
-// where PhoneNumbers is string[]
+// 这里 PhoneNumbers 是 string[]
 col.Find(x => x.PhoneNumbers.Contains("555-1234"))
 // Query.EQ("PhoneNumbers", "555-1234")
 
-// create index on Number inside phone array
-col.EnsureIndex(x => x.Phones[0].Number); // ignore 0 index: it's just a syntax to access child
+// 在 phone 数组里的 Number 上创建索引
+col.EnsureIndex(x => x.Phones[0].Number); // 忽略 0 索引：它只是一个获取子项目的语法
 // db.EnsureIndex("col", "Phones.Number", false, "$.Phones[*].Number)
 
-col.Find(x => x.Phones.Select(z => z.Number == "555-1234")) // another way to access child
+col.Find(x => x.Phones.Select(z => z.Number == "555-1234")) // 另外一种获取子项目的方式
 // Query.EQ("Phones.Numbers", "555-1234")
 
 col.Find(x => !(x.Age > 30))
 // Query.Not(Query.GT("Age", 30))
 ```
 
-- LINQ implementations are: `==, !=, >, >=, <, <=, StartsWith, Contains (string and IEnumerable), Equals, &&, ||, ! (not)`
-- Property name support inner document field: `x => x.Name.Last == "Doe"`
-- Behind the scene, LINQ expressions are converted to `Query` implementations using `QueryVisitor` class.
+- LINQ 实现包括：`==, !=, >, >=, <, <=, StartsWith, Contains (string and IEnumerable), Equals, &&, ||, ! (not)`
+- 属性名称支持内部文档字段：`x => x.Name.Last == "Doe"`
+- 在幕后，LINQ 表达式被 `QueryVisitor` 转换为 `Query` 实现。
