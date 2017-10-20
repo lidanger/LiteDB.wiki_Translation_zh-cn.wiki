@@ -1,4 +1,4 @@
-`BsonDocument` 类是 LiteDB' 的文档实现。在 LiteDB 内部，`BsonDocument` 将键-值对存储一个 `Dictionary<string, BsonValue>` 中。
+`BsonDocument` 类是 LiteDB 的文档实现。在 LiteDB 内部，`BsonDocument` 将键-值对存储一个 `Dictionary<string, BsonValue>` 中。
 
 ```C#
 var customer = new BsonDocument();
