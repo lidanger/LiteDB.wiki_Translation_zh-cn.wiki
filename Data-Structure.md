@@ -11,12 +11,12 @@ LiteDB 将数据存储为文档，这是一种 JSON-like 的键值对。文档�
 }
 ```
 
-- `_id` contains document primary key - an unique value in collection
-- `name` containts an embedded document with `first` and `last` fields
-- `age` contains a `Int32` value
-- `salary` contains a `Double` value
-- `createDate` contains a `DateTime` value
-- `phones` contains an array of `String`
+- `_id` 包含文档主键 - 在集合内是一个唯一值
+- `name` 包含一个嵌入式文档，其中有 `first` 和 `last` 两个字段
+- `age` 包含一个 `Int32` 值
+- `salary` 包含一个 `Double` 值
+- `createDate` 包含一个 `DateTime` 值
+- `phones` 包含一个 `String` 数组
 
 LiteDB 将文档存储在集合中。集合是一组相关的文档，这些文档之间共享同一组索引。可以将集合看作关系数据库的一个表。
 
