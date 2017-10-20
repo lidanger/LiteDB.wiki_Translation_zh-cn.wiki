@@ -3,7 +3,7 @@ LiteDatabase 可以使用一个连接字符串进行初始化，语法为 `key1=
 ### 选项
 
 - **`Filename`** (string): 完整路径或从DLL文件夹开始的相对路径。
-- **`Journal`** (bool): 启用或禁用双写检查来确保坚固性 (默认: true)
+- **`Journal`** (bool): 启用或禁用双写检查来确保持久性 (默认: true)
 - **`Password`** (string): 使用密码加密 (使用 AES) 你的数据文件 (默认: null - 无加密)
 - **`Cache Size`** (int): 缓存中的最大页面数据。达到这个大小后，刷新数据到磁盘以防止占有太多内存 (默认: 5000)
 - **`Timeout`** (TimeSpan): 等待解锁操作的超时时间 (线程锁和文件锁)
