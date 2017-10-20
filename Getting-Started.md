@@ -1,12 +1,12 @@
-LiteDB 是一个简单、快速、轻量级的嵌入式 .NET 文档数据库. 因为LiteDB 受 MongoDB 数据库启发，所以其 API 与 MongoDB 官方 .NET API 差不多.
+LiteDB 是一个简单、快速、轻量级的嵌入式 .NET 文档数据库。因为LiteDB 受到 MongoDB 数据库启发，所以其 API 与 MongoDB 官方 .NET API 差不多。
 
 ### 如何安装
 
-LiteDB 是一个 serverless 数据库, 因此不需要进行安装. 只要复制 [LiteDB.dll](https://github.com/mbdavid/LiteDB/releases) 到你的 Bin 文件夹并添加为引用即可. 当然，如果你喜欢的话，可以通过 NuGet 安装: `Install-Package LiteDB`. 如果需要运行在 Web 环境下，请确保 IIS 用户对数据文件所在文件夹有写权限.
+LiteDB 是一个 serverless 数据库, 因此不需要进行安装。只要复制[LiteDB.dll] (https://github.com/mbdavid/LiteDB/releases) 到你的 Bin 文件夹并添加为引用即可。当然，如果你喜欢的话，也可以通过 NuGet 安装：`Install-Package LiteDB`。如果需要在 Web 环境下运行，请确保 IIS 用户对数据文件所在文件夹有写权限。
 
 ### 第一个例子
 
-一个简单的例子，用来展示如何存储和搜索文档:
+一个简单的例子，用来展示如何存储和搜索文档：
 
 ```C#
 // 创建你的 POCO 类实体
@@ -56,7 +56,7 @@ using(var db = new LiteDatabase(@"C:\Temp\MyData.db"))
 
 ### 用于文件存储
 
-需要存储文件？没问题：使用 FileStorage.
+需要存储文件？没问题：使用 FileStorage。
 
 ```C#
 // 从文件系统上传一个文件到数据库
