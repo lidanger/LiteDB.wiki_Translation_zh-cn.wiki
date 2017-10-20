@@ -21,7 +21,7 @@
 - [LiteDB 运行原理](How-LiteDB-Works)
 - [连接字符串](Connection-String)
 - [日志 / 恢复](Journaling-and-Recovery)
-- [并行](Concurrency)
+- [并发](Concurrency)
 - [资源库模式](LiteRepository)
 
 **版本 4 变化**
