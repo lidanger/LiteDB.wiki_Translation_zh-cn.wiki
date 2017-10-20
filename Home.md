@@ -1,39 +1,39 @@
-# LiteDB - A .NET NoSQL Document Store
+# LiteDB - 一个 .NET NoSQL 文档存储
 
-Welcome to LiteDB documentation Wiki pages. Here you will find all information you need to know better LiteDB and how you can work.
+欢迎来到 LiteDB 文档 Wiki 页面. 在这里，可以找到关于 LiteDB 的所有信息.
 
-> This documentation is for `v4.x` version.
+> 此文档适用于 `v4.x` 版本.
 
-#### Table of Content
+#### 目录
 
-- [Getting Started](Getting-Started)
+- [入门指南](Getting-Started)
 
-**Data Modeling**
-- [Data Structure](Data-Structure)
+**数据建模**
+- [数据结构](Data-Structure)
 - [BsonDocument](BsonDocument)
-- [Object Mapping](Object-Mapping)
-- [Relationships with Document References](DbRef)
-- [Collections](Collections)
+- [对象映射](Object-Mapping)
+- [文档间的引用关系](DbRef)
+- [集合](Collections)
 - [FileStorage](FileStorage)
 
-**Index**
-- [Using Indexes](Indexes)
+**索引**
+- [使用索引](Indexes)
     
-**Query**
-- [Query Documents](Queries)
-- [Expressions](Expressions)
+**查询**
+- [文档查询](Queries)
+- [表达式](Expressions)
 
-**Database**
-- [How LiteDB Works](How-LiteDB-Works)
-- [Connection String](Connection-String)
-- [Journaling / Recovery](Journaling-and-Recovery)
-- [Concurrency](Concurrency)
-- [Repository Pattern](LiteRepository)
+**数据库**
+- [LiteDB 工作原理](How-LiteDB-Works)
+- [连接字符串](Connection-String)
+- [日志 / 恢复](Journaling-and-Recovery)
+- [并发](Concurrency)
+- [资源库模式](LiteRepository)
 
-**Version 4 changes**
-- [Changelog](Changelog)
-- [How update your datafile](Update-Datafile)
-- [Portable Version](Portable-Version)
+**版本 4 变化**
+- [更新日志](Changelog)
+- [如何升级你的数据文件](Update-Datafile)
+- [便携版本](Portable-Version)
 
 **Shell**
-- [Using Shell - Command reference](Shell)
+- [使用 Shell - 命令参考](Shell)
