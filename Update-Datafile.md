@@ -1,19 +1,19 @@
-> There is **no datafile changes** from LiteDB v3 to v4. You can use same database file!
+> 在 LiteDB v3 到 v4 之间并 **没有数据文件变化**。你可以使用相同的数据文件!
 
-To upgrade your datafile from LiteDB v2 you can use "upgrade=true" in connection string. Like this:
+要从 LiteDB v2 升级你的数据文件，你可以在连接字符串中使用 "upgrade=true"。像这样：
 
 ```
 var db = new LiteDatabase("filename=old.db;upgrade=true");
 ```
 
-LiteDB will update (if is necessary) to new datafile format. You can use shell too:
+LiteDB 将更新 (如果有必要) 你的数据文件到新的数据文件格式。也可以使用 shell：
 
 ```
 > upgrade my-old-file.db
 
-if your old datafile is password protected, use:
+如果你的旧数据文件有密码保持，使用：
 
 > upgrade filename=my-old-file.db;password=mypass
 ```
 
-> Only v2 datafile is supported (file format 6).
+> 只支持 v2 版本的数据文件 (文件格式 6)。
