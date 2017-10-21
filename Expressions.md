@@ -1,4 +1,4 @@
-表达式是路径或公式，用于访问和修改你的文档数据。基于 JSON 路径 (http://goessner.net/articles/JsonPath/)，LiteDB 支持近似的语法在一个单独的文档中导航。路径在任何情况下总是返回一个 `IEnumerable<BsonValue>`。
+表达式一般是路径或公式，可用于访问和修改你的文档数据。LiteDB 路径基于 JSON 路径 (http://goessner.net/articles/JsonPath/)，支持近似的语法在一个单独的文档中导航。路径在任何情况下总是返回一个 `IEnumerable<BsonValue>`。
 
 `BsonExpression` 是解析字符串表达式 (或路径) 并将其编译为 LINQ 表达式以便被 LiteDB 快速求值的一个类。解析器使用
 
@@ -27,9 +27,9 @@ var total = expr.Execute(doc, true).First().AsDecimal;
     - `collection.EnsureIndex(x => x.Name, true, "LOWER($.Name)")`
 - 基于表达式查询一个集合中的文档 (全扫描搜索)
     - `Query.EQ("SUBSTRING($.Name, 0, 1)", "T")`
-- Update shell 命令
+- shell 命令 Update 
     - `db.customers.update $.Name = LOWER($.Name) where _id = 1`
-- 为 SELECT shell 命令生成一个文档结果
+- 为 shell 命令 SELECT 生成一个文档结果
     - `db.customers.select $._id, ARRAY(UPPER($.Books[*].Title)) AS titles where $.Name startswith "John"`
 
 # 路径
@@ -43,12 +43,12 @@ var total = expr.Execute(doc, true).First().AsDecimal;
 - `$.Books[*].Title` 返回所有 books 的标题
 - `$.Books[-1]` - 返回 books 数组中的最后一本书
 
-路径同时支持表达式来过滤子节点
+路径同时支持使用表达式来过滤子节点
 
 - `$.Books[@.Title = 'John Doe']` - 返回所有标题是 John Doe 的书
 - `$.Books[@.Price > 100].Title` - 返回所价格大于 100 的书的标题
 
-在数组中，`@` 表示当前子文档。也可以在表达式内部使用函数：
+在数组中，`@` 表示当前子文档。同时，也可以在表达式内部使用函数：
 
 - `$.Books[SUBSTRING(LOWER(@.Title), 0, 1) = 'j']` - 返回所有标题开头是 J 或 j 的书。
 
@@ -61,7 +61,7 @@ var total = expr.Execute(doc, true).First().AsDecimal;
 
 ## 运算符
 
-运算符是实现同样数学语法的函数。支持
+运算符是与数学语法同样实现的函数。支持
 
 - `ADD(<left>, <right>)`: `<left> + <right>` (如果任何一边是字符串，合并值并返回字符串。)
 - `MINUS(<left>, <right>)`: `<left> - <right>`
@@ -121,4 +121,4 @@ var total = expr.Execute(doc, true).First().AsDecimal;
 | `IS_NUMBER(<values>)` | 为每个是数字的值返回 true 
 | `IS_STRING(<values>)` | 为每个是字符串的值返回 true 
 
-所有函数是 `BsonExpression` 的静态方法。
+所有函数都是 `BsonExpression` 的静态方法。
