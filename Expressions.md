@@ -1,4 +1,4 @@
-表达式一般是路径或公式，可用于访问和修改你的文档数据。LiteDB 路径基于 JSON 路径 (http://goessner.net/articles/JsonPath/)，支持近似的语法在一个单独的文档中导航。路径在任何情况下总是返回一个 `IEnumerable<BsonValue>`。
+表达式一般是路径或公式，可用于访问和修改你的文档数据。LiteDB 路径基于 [JSON 路径](http://goessner.net/articles/JsonPath/)，支持近似的语法在一个单独的文档中导航。路径在任何情况下总是返回一个 `IEnumerable<BsonValue>`。
 
 `BsonExpression` 是解析字符串表达式 (或路径) 并将其编译为 LINQ 表达式以便被 LiteDB 快速求值的一个类。解析器使用
 
