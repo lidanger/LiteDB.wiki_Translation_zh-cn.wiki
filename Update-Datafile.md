@@ -11,7 +11,7 @@ LiteDB 将更新 (如果有必要) 你的数据文件到新的数据文件格式
 ```
 > upgrade my-old-file.db
 
-如果你的旧数据文件有密码保持，使用：
+如果你的旧数据文件有密码保护，使用：
 
 > upgrade filename=my-old-file.db;password=mypass
 ```
