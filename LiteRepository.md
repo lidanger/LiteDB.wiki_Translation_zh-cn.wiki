@@ -1,4 +1,4 @@
-`LiteRepository` 是一个访问数据库的新类。LiteRepository 通过 `LiteDatabase` 实现，只是一个不用 `LiteCollection` 类和 fluent query 查询而快速访问数据的层。
+`LiteRepository` 是一个访问数据库的新类。LiteRepository 通过 `LiteDatabase` 实现，它实际上只是一个不用 `LiteCollection` 类和 fluent query 查询而快速访问数据的封装层。
 
 ```C#
 using(var db = new LiteRepository(connectionString))
