@@ -46,7 +46,7 @@ var schemelessCollection = db.GetCollection("customer"); // <T> 是 BsonDocument
 |任何其他 .NET type                 |Document      |
 
 - `Nullable<T>` 是允许的。如果值是 `null`，那么 BSON 类型就是 Null，否则映射器会使用 `T?`。
-- 对于 `IDictionary<K, T>`，`K` 键必须是 `String` 或简单类型 (可以使用 `Convert.ToString(..)` 转换为字符串的). 
+- 对于 `IDictionary<K, T>`，`K` 键必须是 `String` 或简单类型 (可以使用 `Convert.ToString(..)` 转换为字符串)。
 
 #### 注册自定义类型
 
@@ -75,7 +75,7 @@ BsonMapper.Global.RegisterType<Uri>
 |`EmptyStringToNull`    |true    |空字符串转换为 `null`                                       |
 |`ResolvePropertyName`  |(s) => s|映射属性名称为字段名称的函数                                 |
 
-`BsonMapper` 提供 2 预定义的函数来解析属性名称：`UseCamelCase()` 和 `UseLowerCaseDelimiter('_')`。
+`BsonMapper` 提供2个预定义的函数来解析属性名称：`UseCamelCase()` 和 `UseLowerCaseDelimiter('_')`。
 
 ```C#
 BsonMapper.Global.UseLowerCaseDelimiter('_');
@@ -106,11 +106,11 @@ var doe = doc["customerLastName"].AsString;
 - `Int32/Int64`: 新集合序列
 - `DateTime`: `DateTime.Now`
 
-Auto Id 只在插入时 `_id` 缺失的情况下使用。在强类型文档中，`BsonMapper` 从 "empty" (像 `Int` 中的 `0` 或 `Guid` 中的 `Guid.Empty`) 值移除了 `_id` 字段
+AutoId 只在插入文档时 `_id` 缺失的情况下使用。在强类型文档中，`BsonMapper` 从 "empty" (像 `Int` 中的 `0` 或 `Guid` 中的 `Guid.Empty`) 值移除了 `_id` 字段。
 
 ### Fluent 映射
 
-LiteDB 提供完整的 fluent API，不使用特性可以创建自定义映射。保证你的领域类没有外部引用。
+LiteDB 提供了完整的 fluent API，不使用特性就可以创建自定义映射。保证你的领域类没有外部引用。
 
 Fluent API 使用 `EntityBuilder` 来添加自定义映射到你的类。
 
