@@ -22,9 +22,9 @@ LiteDB 将文档存储在集合中。集合是一组相关的文档，这些文�
 
 ### BSON
 
-LiteDB 使用 BSON (二进制 JSON) 数据格式存储文档。BSON 是 JSON 的二进制表示式，但它比 JSON 多了一些额外的类型信息。在文档中，字段值可以是任何 BSON 数据类型，包括其他文档、数组、文档数组。BSON 是一种简单、快速地序列化文档为二进制的方法。
+LiteDB 使用 BSON (二进制 JSON) 数据格式存储文档。BSON 是 JSON 的二进制表示形式，但它比 JSON 多了一些额外的类型信息。在文档中，字段值可以是任何 BSON 数据类型，包括其他文档、数组、文档数组。BSON 是一种简单、快速地将文档序列化为二进制的方法。
 
-LiteDB 只使用了 [BSON 数据类型](http://bsonspec.org/spec.html) 的一个子集。以下是所有受 LiteDB 支持的 BSON 数据类型，以及它们与 .NET 数据类型的对应。
+LiteDB 只使用了 [BSON 数据类型](http://bsonspec.org/spec.html) 的一个子集。以下是所有 LiteDB 支持的 BSON 数据类型，以及它们与 .NET 数据类型的对应。
 
 |BSON 类型 |.NET 类型                                                   |
 |----------|------------------------------------------------------------|
@@ -63,7 +63,7 @@ LiteDB 只使用了 [BSON 数据类型](http://bsonspec.org/spec.html) 的一个
 |MinValue      |`{ "$minValue": "1" }`                                |                                   |
 |MaxValue      |`{ "$maxValue": "1" }`                                |                                   |
 
-LiteDB 在它的 `JsonSerializer` 表态类中实例 JSON。序列化和反序列化只接受 `BsonValue` 作为输入/输出。如果想转换自定义对象类型为 BsonValue 值，那你需要使用 `BsonMapper`。
+LiteDB 在它的 `JsonSerializer` 静态类中实现 JSON。序列化和反序列化都只接受 `BsonValue` 作为输入/输出，如果想转换自定义对象类型为 BsonValue 值，那你需要使用 `BsonMapper`。
 
 ```C#
 var customer = new Customer { Id = 1, Name = "John Doe" };
@@ -84,9 +84,9 @@ var jsonString = JsonSerialize.Serialize(doc, pretty, includeBinaryData);
 - `Pid`: 处理器标识 (2 字节)
 - `Increment`: 计数器，开始于一个随机值 (3 字节)
 
-在 LiteDB 中，文档存储在集合中，需要一个唯一的 `_id` 字段来扮演主键角色。因为 `ObjectIds` 既小，又在很大的程度上能保证唯一，生成起来又很快，所以，如果`_id`未指定的话， LiteDB 使用 `ObjectIds` 作为 `_id` 字段的默认值。
+在 LiteDB 中，文档存储在集合中，需要一个唯一的 `_id` 字段来扮演主键角色。因为 `ObjectIds` 既小，又在很大的程度上能保证唯一，生成起来又很快，所以，如果 `_id` 未指定的话，LiteDB 使用 `ObjectIds` 作为 `_id` 字段的默认值。
 
-与 Guid 类型不同，ObjectId 是有序的，因此更适用于索引。ObjectId 使用十六进制数的字符串表示形式。
+与 Guid 类型不同，ObjectId 是有序的，因此用于索引更合适。ObjectId 使用的是十六进制数的字符串表示形式。
 
 ```C#
 
