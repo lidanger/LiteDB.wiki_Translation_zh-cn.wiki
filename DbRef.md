@@ -92,7 +92,7 @@ BsonMapper.Global.Entity<Order>()
 db.Find("orders", Query.All(), new string[] { "$.Customer", "$.Products[*]" });
 ```
 
-如果你是在 `LiteCollection` 或 `Repository` 中使用，也可以使用 Linq 语法：
+如果是 `LiteCollection` 或 `Repository`，也可以使用 Linq 语法：
 
 ```C#
 // 资源库 fluent 语法
