@@ -1,4 +1,4 @@
-`LiteRepository` 是一个访问数据库的新类。LiteRepository 通过 `LiteDatabase` 实现，它实际上只是一个不用 `LiteCollection` 类和 fluent query 查询而快速访问数据的封装层。
+`LiteRepository` 是一个访问数据库的新类。LiteRepository 通过 `LiteDatabase` 实现，它实际上只是一个不用 `LiteCollection` 类和 fluent query 而快速访问数据的封装层。
 
 ```C#
 using(var db = new LiteRepository(connectionString))
@@ -29,6 +29,6 @@ using(var db = new LiteRepository(connectionString))
 }
 ```
 
-集合名称可以省略，可以通过新的 `BsonMapper.ResolveCollectionName` 函数解析获得 (默认：`typeof(T).Name`)。
+集合名称可以省略，通过新的 `BsonMapper.ResolveCollectionName` 函数解析获得 (默认：`typeof(T).Name`)。
 
 这个 API 受启发于这个牛X项目[NPoco Micro-ORM](https://github.com/schotime/NPoco)。
