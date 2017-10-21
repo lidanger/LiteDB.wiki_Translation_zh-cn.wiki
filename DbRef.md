@@ -1,4 +1,4 @@
-LiteDB 是一个文档数据库，因此集合之间没有 JOIN。你可以使用嵌入的文档 (子文档) 或创建在集合之间创建引用。要创建此引用，你可以使用`[BsonRef]` 特性或从fluent API映射器中使用 `DbRef` 方法。
+LiteDB 是一个文档数据库，因此集合之间没有 JOIN。你可以使用嵌入的文档 (子文档) 或在集合之间创建引用。要创建此引用，你可以使用`[BsonRef]` 特性或从fluent API映射器中使用 `DbRef` 方法。
 
 ### 在数据库初始化时映射一个引用
 
@@ -34,7 +34,7 @@ public class Order
 }
 ```
 
-注意，`BsonRef` 装饰的是整个将要引用的对象，而不是引用其他集合对象的一个整数 `customerid` 字段。
+注意，`BsonRef` 装饰的是整个将要引用的对象，而不是引用其他集合对象的一个 `customerid` 整数字段。
 
 或者使用 fluent API:
 
@@ -43,7 +43,7 @@ BsonMapper.Global.Entity<Order>()
     .DbRef(x => x.Customer, "customers"); // 这里 "customers" 是 Customer 集合的名称
 ```
 
-**注意:** `Customer` 需要有一个 `[BsonId]` 已定义.
+**注意:** `Customer` 需要有一个 `[BsonId]` 已定义。
 
 现在，当你存储 `Order` 时，你其实只是在存储链接引用。
 
@@ -84,7 +84,7 @@ BsonMapper.Global.Entity<Order>()
     .DbRef(x => x.Products, "products");
 ```
 
-从数据文件还原数据时，LiteDB 会检查你的 `Products` 字段是否为 null 或空列表。如果你在查询中不使用 `Include`，类加载时只有 `ID` 有值 (所有其他属性都保持 default/null 值)。
+从数据文件还原数据时，LiteDB 会检查你的 `Products` 字段是否为 null 或空列表。如果在查询中不使用 `Include`，类加载时只有 `ID` 有值 (所有其他属性都保持 default/null 值)。
 
 在 v4 中，此 Include 过程发生在 BsonDocument 引擎级别。当然，也支持任何级别的 Include，只要使用 `Path` 语法就行：
 
