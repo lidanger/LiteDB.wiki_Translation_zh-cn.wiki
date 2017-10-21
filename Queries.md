@@ -38,7 +38,7 @@ var results = col.Find(Query.GT("Products.Price", 100))
 // 在 Name 索引的每个键上执行 Func 
 var results = col.Find(Query.Where("Name", name => name.AsString.Length > 20));
 
-// 获得集合最后添加的一 100 个对象
+// 获得集合最后添加的100个对象
 var results = collection.Find(Query.All(Query.Descending)), limit: 100);
 
 // 查找20到30之间年龄最大的100个人
@@ -48,24 +48,24 @@ var results = col.Find(Query.And(Query.All("Age", Query.Descending), Query.Betwe
 在所有的查询中：
 
 - 在索引搜索中，**Field** 必须一个索引名称或文档的字段。
-- 如果没有使用索引，**Field** 可以是 `路径` 或一个 `表达式`
+- 如果没有使用索引，**Field** 可以是`路径`或一个`表达式`
 - **Field** 名称在左边，**Value** (或 values) 在右边
-- 查询在 `BsonDocument` 类映射到你的对象之前执行。你需要使用 `BsonDocument` 字段名称和 BSON 类型值。如果你使用了自定义的 `ResolvePropertyName` 或 `[BsonField]` 特性，你必须使用文档字段名称，而不是类型的属性名称。参考[对象映射](Object-Mapping).
+- 查询在 `BsonDocument` 类映射到你的对象之前执行。你需要使用 `BsonDocument` 字段名称和 BSON 类型值。如果你使用了自定义的 `ResolvePropertyName` 或 `[BsonField]` 特性，你必须使用文档字段名称，而不是类型的属性名称。参考[对象映射](Object-Mapping)
 
 ### Find(), FindById(), FindOne() 和 FindAll()
 
 集合以4种方式返回文档：
 
-- **`FindAll`**: 返回集合的所有文档n
+- **`FindAll`**: 返回集合的所有文档
 - **`FindOne`**: 返回 `Find()` 结果的 `FirstOrDefault`
 - **`FindById`**: 返回使用主键`_id`索引 `Find()` 的结果的 `SingleOrDefault`。
 - **`Find`**: 返回使用 `Query` 构建器或 LINQ 表达式查询的集合文档。
 
-`Find()` 支持 `Skip` 和 `Limit` 参数。这些操作使用在索引级别，因此比 LINQ to Objects 更高级。
+`Find()` 支持 `Skip` 和 `Limit` 参数。这些操作使用在索引级别，因此比 LINQ to Objects 更高效。
 
 `Find()` 方法返回文档的一个 `IEnumerable`。如果你想做更复杂的过滤，如，值作为表达式，排序或转换的结果，你可以使用 LINQ to Objects。
 
-返回一个 `IEnumerable` 的时候，你的代码仍然在连接着数据文件。只有当你消耗完所有查询到的数据，数据文件才会断开。
+返回一个 `IEnumerable` 的时候，你的代码仍然在连接着数据文件。只有当你消费完所有查询到的数据，数据文件才会断开。
 
 ```C#
 col.EnsureIndex(x => x.Name);
