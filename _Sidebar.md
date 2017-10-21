@@ -27,7 +27,7 @@
 **版本 4 变化**
 - [更新日志](Changelog)
 - [如何升级你的数据文件](Update-Datafile)
-- [便捷版本](Portable-Version)
+- [可移植版本](Portable-Version)
 
 **Shell**
 - [使用 Shell - 命令参考](Shell)
