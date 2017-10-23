@@ -18,7 +18,7 @@
 - [表达式](Expressions)
 
 **数据库**
-- [LiteDB 运行原理](How-LiteDB-Works)
+- [LiteDB 工作原理](How-LiteDB-Works)
 - [连接字符串](Connection-String)
 - [日志 / 还原](Journaling-and-Recovery)
 - [并发](Concurrency)
