@@ -1,4 +1,4 @@
-在Nuget中，LiteDB v4 有3个目标平台：
+在Nuget中，LiteDB v4 面向3个目标平台：
 
 - .NET 3.5 - 用于 Unity3D
 - .NET 4.0 - 用于 Desktop/Web 应用程序
