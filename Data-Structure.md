@@ -54,10 +54,10 @@ LiteDB 只使用了 [BSON 数据类型](http://bsonspec.org/spec.html) 的一个
 
 |BSON data type|JSON representation                                   |Description                        |
 |--------------|------------------------------------------------------|-----------------------------------|
-|ObjectId      |`{ "$oid": "507f1f55bcf96cd799438110" }`              |12 bytes in hex format             |
-|Date          |`{ "$date": "2015-01-01T00:00:00Z" }`                 |UTC and ISO-8601 format            |
+|ObjectId      |`{ "$oid": "507f1f55bcf96cd799438110" }`              |12 字节，十六进制格式                |
+|Date          |`{ "$date": "2015-01-01T00:00:00Z" }`                 |UTC 和 ISO-8601 格式                |
 |Guid          |`{ "$guid": "ebe8f677-9f27-4303-8699-5081651beb11" }` |                                   |
-|Binary        |`{ "$binary": "VHlwZSgaFc3sdcGFzUpcmUuLi4=" }`        |Byte array in base64 string format |
+|Binary        |`{ "$binary": "VHlwZSgaFc3sdcGFzUpcmUuLi4=" }`        |以base64字符串格式存储的字节数组     |
 |Int64         |`{ "$numberLong": "12200000" }`                       |                                   |
 |Decimal       |`{ "$numberDecimal": "122.9991" }`                    |                                   |
 |MinValue      |`{ "$minValue": "1" }`                                |                                   |
