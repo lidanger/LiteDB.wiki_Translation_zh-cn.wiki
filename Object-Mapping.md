@@ -1,4 +1,4 @@
-LiteDB 支持 POCO 类创建强类型文档。当你从 `LiteDatabase.GetCollection<T>` 获取 `LiteCollection` 时， `<T>` 是你的文档类型。如果 `<T>` 不是 `BsonDocument`，LiteDB 内部会映射你的类为 `BsonDocument`。要做到这个，LiteDB 使用了`BsonMapper` 类：
+LiteDB 支持通过 POCO 类创建强类型文档。当你从 `LiteDatabase.GetCollection<T>` 获取 `LiteCollection` 时， `<T>` 就是你的文档类型。如果 `<T>` 不是 `BsonDocument`，LiteDB 内部会映射你的类为 `BsonDocument`。要做到这个，LiteDB 使用了`BsonMapper` 类：
 
 ```C#
 // 简单的强类型文档
