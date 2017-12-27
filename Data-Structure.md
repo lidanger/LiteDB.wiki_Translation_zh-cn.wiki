@@ -73,7 +73,7 @@ var doc = BsonMapper.Global.ToDocument(customer);
 var jsonString = JsonSerialize.Serialize(doc, pretty, includeBinaryData);
 ```
 
-`JsonSerialize` 同时支持使用 `TextReader` 和 `TextWriter` 从文件或 `Stream` 来读/写。
+`JsonSerialize` 支持使用 `TextReader` 和 `TextWriter` 对文件或 `Stream` 进行读/写 。
 
 ### ObjectId
 
@@ -86,7 +86,7 @@ var jsonString = JsonSerialize.Serialize(doc, pretty, includeBinaryData);
 
 在 LiteDB 中，文档存储在集合中，需要一个唯一的 `_id` 字段来扮演主键角色。因为 `ObjectIds` 既小，又在很大的程度上能保证唯一，生成起来又很快，所以，如果 `_id` 未指定的话，LiteDB 使用 `ObjectIds` 作为 `_id` 字段的默认值。
 
-与 Guid 类型不同，ObjectId 是有序的，因此用于索引更合适。ObjectId 使用的是十六进制数的字符串表示形式。
+与 Guid 类型不同，ObjectId 是有序的，因此更合适用于索引。ObjectId 使用的是十六进制数的字符串表示形式。
 
 ```C#
 
