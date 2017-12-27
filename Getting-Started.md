@@ -1,4 +1,4 @@
-LiteDB 是一个简单、快速、轻量级的嵌入式 .NET 文档数据库。因为受到 MongoDB 数据库启发，所以 LiteDB API 与 MongoDB 官方 .NET API 差不多。
+LiteDB 是一个简单、快速、轻量级的嵌入式 .NET 文档数据库。LiteDB 受 MongoDB 数据库启发，因此 LiteDB API 与 MongoDB 官方 .NET API 差不多。
 
 ### 如何安装
 
