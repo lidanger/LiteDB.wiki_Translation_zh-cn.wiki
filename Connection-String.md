@@ -13,7 +13,7 @@ LiteDatabase 可以使用一个连接字符串进行初始化，语法为 `key1=
 - **`Upgrade`** (bool): 如果是 true，尝试从老版本 (v2) 升级数据文件 (默认: null)
 - **`Log`** (byte): 数据库的调试消息 - 在 `LiteDatabase.Log` (默认: Logger.NONE)
 - **`Async`** (bool): 支持 "sync over async" 文件流创建，以便于 UWP 中访问任何磁盘文件夹 (只用于NetStandard，默认: false)
-- **`Flush`** (bool): 直接将数据写入到磁盘，以阻止操作系统缓存 (在 NET35 下不可用, 默认: false) (v4.1.2)
+- **`Flush`** (bool): 直接将数据写入到磁盘，以阻止操作系统缓存 (在 NET35 下不可用，默认: false) (v4.1.2)
 
 
 ### 示例
