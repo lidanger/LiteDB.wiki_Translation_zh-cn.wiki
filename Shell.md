@@ -1,6 +1,6 @@
-LiteDB 项目包含一个简单的控制台应用程序 (LiteDB.Shell.exe)，它非常有用，可以用于处理你的数据库，查看、更新以及测试你的数据。
+LiteDB 项目包含一个简单的控制台应用程序 (LiteDB.Shell.exe)，可用于查看、更新以及测试你的数据，在处理你的数据库时非常有用。
 
-在 v4 中，LiteDB 将 shell 命令支持退回到 `LiteDB.dll`，因此，现在，shell 命令是 LiteDB 的一部分 (不只是一个外置工具)。
+在 v4 中，LiteDB 将对 shell 命令的支持退回到 `LiteDB.dll`中，因此，现在，shell 命令是 LiteDB 的一部分 (不只是一个外置工具)。
 
 ### 参考
 
@@ -118,4 +118,4 @@ LiteDB 项目包含一个简单的控制台应用程序 (LiteDB.Shell.exe)，它
 
 - **`userversion [N]`** - 获取/设置用户数据库文件版本
 
-- **`shrink [password]`** - 通过删除空折页面和修改密码 (可选) 来缩减数据文件。如果未提供密码，新数据文件不再加密。
+- **`shrink [password]`** - 通过删除空白页面和修改密码 (可选) 来收缩数据文件。如果未提供密码，新数据文件不再加密。
