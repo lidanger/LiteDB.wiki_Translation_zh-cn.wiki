@@ -38,7 +38,7 @@ customer.Set("Address.Street", "Av. Protasio Alves, 1331");
     - 每个数组项可以是不同的 BSON 类型对象
 - `BsonDocument`
     - 缺失的字段总是返回 `BsonValue.Null` 值
-    - `Set` 和 `Get` 方法可以使用点分表示法（xx.yy）来获取/创建内部文档
+    - `Set` 和 `Get` 方法可以通过点分表示法（xx.yy）来获取/创建内部文档
 
 ```C#
 // 测试 BSON 值的数据类型
