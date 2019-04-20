@@ -1,4 +1,4 @@
-LiteDatabase 可以使用一个连接字符串进行初始化，语法为 `key1=value1; key2=value2; ...`。如果在你的连接字符串中没有 `;`，LiteDB 假定你的连接字符串是 Filename 键。键不分大小写。
+LiteDatabase 可以通过一个连接字符串进行初始化，语法为 `key1=value1; key2=value2; ...`。如果在你的连接字符串中没有 `;`，LiteDB 假定你的连接字符串是 Filename 键。键不分大小写。
 
 ### 选项
 
