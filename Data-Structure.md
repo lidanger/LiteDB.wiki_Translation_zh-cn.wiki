@@ -86,7 +86,7 @@ var jsonString = JsonSerialize.Serialize(doc, pretty, includeBinaryData);
 
 在 LiteDB 中，文档存储在集合里，需要一个唯一的 `_id` 字段来扮演主键角色。因为 `ObjectIds` 既小巧，又能在很大程度上保证唯一，生成起来又很快，所以，如果 `_id` 未指定的话，LiteDB 使用一个 `ObjectId` 作为 `_id` 字段的默认值。
 
-与 Guid 类型不同，ObjectId 是有序的，因此更合适用于索引。ObjectId 使用的是十六进制数的字符串表示形式。
+与 Guid 类型不同，ObjectId 是有序的，因此更适合用于索引。ObjectId 使用的是十六进制数的字符串表示形式。
 
 ```C#
 
