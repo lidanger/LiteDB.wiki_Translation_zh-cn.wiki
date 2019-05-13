@@ -54,7 +54,7 @@ var total = expr.Execute(doc, true).First().AsDecimal;
 
 # 函数
 
-函数总是使用 `IEnumerable<BsonValue>` 作为输入输入/输出参数来运行。
+函数总是使用 `IEnumerable<BsonValue>` 作为输入/输出参数来运行。
 
 - `LOWER($.Name)` - 返回只有一个元素的 `IEnumerable`
 - `LOWER($.Books[*].Title)` - 返回所有值都是小写的 `IEnumerable` 
