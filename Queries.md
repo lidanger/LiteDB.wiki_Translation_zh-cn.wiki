@@ -41,7 +41,7 @@ var results = col.Find(Query.Where("Name", name => name.AsString.Length > 20));
 // 获得集合最后添加的100个对象
 var results = collection.Find(Query.All(Query.Descending)), limit: 100);
 
-// 查找20到30之间年龄最大的100个人
+// 查找 20 到 30 之间年龄最大的 100 个人
 var results = col.Find(Query.And(Query.All("Age", Query.Descending), Query.Between("Age", 20, 30)), limit: 100);
 ```
 
@@ -54,7 +54,7 @@ var results = col.Find(Query.And(Query.All("Age", Query.Descending), Query.Betwe
 
 ### Find(), FindById(), FindOne() 和 FindAll()
 
-集合以4种方式返回文档：
+集合以 4 种方式返回文档：
 
 - **`FindAll`**: 返回集合的所有文档
 - **`FindOne`**: 返回 `Find()` 结果的 `FirstOrDefault`
