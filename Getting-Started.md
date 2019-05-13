@@ -46,7 +46,7 @@ using(var db = new LiteDatabase(@"C:\Temp\MyData.db"))
     // 使用 LINQ 查询文档
     var results = col.Find(x => x.Name.StartsWith("Jo"));
 
-    // 让我们创建在电话号码字段上创建一个索引 (使用表达式). 它是一个多键值索引
+    // 让我们在电话号码字段上创建一个索引 (使用表达式). 它是一个多键值索引
     col.EnsureIndex(x => x.Phones, "$.Phones[*]"); 
 
     // 现在我们可以查询电话号码
