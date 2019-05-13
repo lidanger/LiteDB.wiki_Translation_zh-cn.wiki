@@ -2,12 +2,12 @@ LiteDatabase 可以通过一个连接字符串进行初始化，语法为 `key1=
 
 ### 选项
 
-- **`Filename`** (string): 完整路径或从DLL文件夹开始的相对路径。
+- **`Filename`** (string): 完整路径或从 DLL 文件夹开始的相对路径。
 - **`Journal`** (bool): 启用或禁用双写检查来确保持久性 (默认: true)
 - **`Password`** (string): 使用密码加密 (使用 AES) 你的数据文件 (默认: null - 无加密)
 - **`Cache Size`** (int): 缓存中的最大页面数据。达到这个大小后，刷新数据到磁盘以防止占有太多内存 (默认: 5000)
 - **`Timeout`** (TimeSpan): 等待解锁操作的超时时间 (线程锁和文件锁)
-- **`Mode`** (Exclusive|ReadOnly|Shared): 数据文件的打开方式 (默认: NET35中为 `Shared`，NetStandard中为 `Exclusive`)
+- **`Mode`** (Exclusive|ReadOnly|Shared): 数据文件的打开方式 (默认: NET35 中为 `Shared`，NetStandard 中为 `Exclusive`)
 - **`Initial Size`** (string|long): 如果数据库是新建的，使用分配的空间初始化 - 支持 KB, MB, GB (默认: null)
 - **`Limit Size`** (string|long): 数据文件的最大限制 - 支持 KB, MB, GB (默认: null)
 - **`Upgrade`** (bool): 如果是 true，尝试从老版本 (v2) 升级数据文件 (默认: null)
